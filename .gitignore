@@ -1,0 +1,4 @@
+/casingworks
+*.out
+*.test
+/dist/
