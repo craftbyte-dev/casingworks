@@ -113,6 +113,7 @@ var groups = []struct {
 	commands []string
 }{
 	{"the crop", []string{"species"}},
+	{"the air", []string{"air"}},
 }
 
 // Groups lists the overview's groups and their commands, so tests can hold every command
@@ -233,4 +234,16 @@ func manyFiles(fs *flag.FlagSet, args []string) ([]string, error) {
 		words = append(words, args[0])
 		args = args[1:]
 	}
+}
+
+// noFiles reads options for a command that takes no file.
+func noFiles(fs *flag.FlagSet, args []string) error {
+	words, err := manyFiles(fs, args)
+	if err != nil {
+		return err
+	}
+	if len(words) > 0 {
+		return usagef("the %s command takes no file, but was given %s", fs.Name(), strings.Join(words, " "))
+	}
+	return nil
 }
