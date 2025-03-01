@@ -136,3 +136,57 @@ func TestNoNitrogenIsAnInfiniteRatio(t *testing.T) {
 		t.Errorf("got %v", b.CarbonToNitrogen())
 	}
 }
+
+func TestWaterForReachesTheMoisture(t *testing.T) {
+	b := strawAndChicken(t, 20000)
+	add, err := compost.WaterFor(b, 0.74)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wetter, err := compost.Mix(append(b.Parts, part(t, "water", add)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	near(t, wetter.Moisture(), 0.74, 1e-12, "moisture after adding water")
+	near(t, add, 14288/0.26-37600, 1e-6, "water to add")
+	if _, err := compost.WaterFor(strawAndChicken(t, 60000), 0.74); err == nil || !strings.Contains(err.Error(), "add straw, not water") {
+		t.Errorf("a wet blend: %v", err)
+	}
+	for _, m := range []float64{0, 1, -0.2} {
+		if _, err := compost.WaterFor(b, m); err == nil {
+			t.Errorf("a moisture of %v should be refused", m)
+		}
+	}
+	exact, _ := compost.WaterFor(wetter, 0.74)
+	near(t, exact, 0, 1e-9, "a blend already there")
+}
+
+func TestSupplementForReachesTheNitrogen(t *testing.T) {
+	b, err := compost.Mix([]compost.Part{part(t, "straw", 10000), part(t, "gypsum", 500)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	chicken, _ := compost.Find("chicken")
+	add, err := compost.SupplementFor(b, chicken, 0.016)
+	if err != nil {
+		t.Fatal(err)
+	}
+	richer, _ := compost.Mix(append(b.Parts, compost.Part{Ingredient: chicken, Fresh: add}))
+	near(t, richer.NitrogenShare(), 0.016, 1e-12, "nitrogen after the litter")
+	straw, _ := compost.Find("straw")
+	if _, err := compost.SupplementFor(b, straw, 0.016); err == nil || !strings.Contains(err.Error(), "cannot lift") {
+		t.Errorf("straw cannot raise nitrogen: %v", err)
+	}
+	water, _ := compost.Find("water")
+	if _, err := compost.SupplementFor(b, water, 0.016); err == nil {
+		t.Error("water cannot raise nitrogen")
+	}
+	if _, err := compost.SupplementFor(richer, chicken, 0.012); err == nil || !strings.Contains(err.Error(), "dilute") {
+		t.Errorf("a rich blend: %v", err)
+	}
+	for _, n := range []float64{0, 1.5} {
+		if _, err := compost.SupplementFor(b, chicken, n); err == nil {
+			t.Errorf("a nitrogen of %v should be refused", n)
+		}
+	}
+}

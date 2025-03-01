@@ -175,3 +175,34 @@ func (b Blend) Check(t Targets) []string {
 	}
 	return out
 }
+
+// WaterFor is the water to add, kg, to bring a blend to a moisture share. A blend already
+// wetter than that can only be dried by adding dry material, so it is refused.
+func WaterFor(b Blend, moisture float64) (float64, error) {
+	if moisture <= 0 || moisture >= 1 {
+		return 0, fmt.Errorf("a moisture of %v is not a share below the whole", moisture)
+	}
+	add := b.Dry/(1-moisture) - b.Fresh
+	if add < -1e-9 {
+		return 0, fmt.Errorf("the blend is already at %.1f%% moisture, above %.1f%%: add straw, not water",
+			b.Moisture()*100, moisture*100)
+	}
+	return math.Max(add, 0), nil
+}
+
+// SupplementFor is the fresh weight of a supplement, kg, that brings a blend's nitrogen to
+// a share of its dry matter. The supplement must itself be richer than the target.
+func SupplementFor(b Blend, s Ingredient, nitrogen float64) (float64, error) {
+	if nitrogen <= 0 || nitrogen >= 1 {
+		return 0, fmt.Errorf("a nitrogen of %v is not a share of the dry matter", nitrogen)
+	}
+	if s.DryMatter == 0 || s.Nitrogen <= nitrogen {
+		return 0, fmt.Errorf("%s at %.1f%% nitrogen cannot lift a blend to %.1f%%", s.Name, s.Nitrogen*100, nitrogen*100)
+	}
+	need := nitrogen*b.Dry - b.Nitrogen
+	if need < -1e-9 {
+		return 0, fmt.Errorf("the blend already has %.2f%% nitrogen, above %.2f%%: add straw to dilute it",
+			b.NitrogenShare()*100, nitrogen*100)
+	}
+	return math.Max(need, 0) / (s.DryMatter * (s.Nitrogen - nitrogen)), nil
+}
