@@ -202,8 +202,9 @@ func value(c column, cell string) (float64, error) {
 			u = "F"
 		}
 		v, err := units.Parse(cell+" "+u, units.Temperature)
-		if err != nil || v < -40 || v > 95 {
-			return 0, fmt.Errorf("%s %q is not a temperature a room reads", c.series, cell)
+		if err != nil || v < -40 || v > 140 {
+			// an autoclave's chamber runs to 121 C and more; past 140 is a broken probe
+			return 0, fmt.Errorf("%s %q is not a temperature a probe reads", c.series, cell)
 		}
 		return v, nil
 	case Humidity:
