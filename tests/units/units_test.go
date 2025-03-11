@@ -152,3 +152,28 @@ func TestFractionReadsPercentagesAndShares(t *testing.T) {
 		}
 	}
 }
+
+func TestPerReadsARateOverAnother(t *testing.T) {
+	v, err := units.Per("95 kg/m2", units.Mass, units.Area)
+	if err != nil {
+		t.Fatal(err)
+	}
+	near(t, v, 95, 1e-12, "kg a square metre")
+	v, err = units.Per("19.5lb/sq ft", units.Mass, units.Area)
+	if err != nil {
+		t.Fatal(err)
+	}
+	near(t, v, 19.5*0.45359237/(0.3048*0.3048), 1e-9, "lb a square foot")
+	v, _ = units.Per("2 l/kg", units.Volume, units.Mass)
+	near(t, v, 0.002, 1e-15, "litres a kilogram")
+	for text, want := range map[string]string{
+		"95 kg":      "is not a mass over a area",
+		"95 kg/acre": "not a unit of area",
+		"95/m2":      "has no unit",
+		"x kg/m2":    "not a mass",
+	} {
+		if _, err := units.Per(text, units.Mass, units.Area); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%q: got %v, want %q", text, err, want)
+		}
+	}
+}

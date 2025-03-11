@@ -216,3 +216,23 @@ func Fraction(text string) (float64, error) {
 	}
 	return v, nil
 }
+
+// Per reads a quantity of one kind over another, such as "95 kg/m2" or "19.5 lb/sq ft",
+// and returns it in base units of each: kilograms a square metre in that example. The
+// last slash splits the two, so a rate already holding one, as "1.2 m3/h", cannot be
+// read over anything.
+func Per(text string, top, bottom Kind) (float64, error) {
+	i := strings.LastIndex(text, "/")
+	if i < 0 {
+		return 0, fmt.Errorf("%q is not a %s over a %s, such as 95 kg/m2", text, top, bottom)
+	}
+	v, err := Parse(text[:i], top)
+	if err != nil {
+		return 0, err
+	}
+	per, err := Parse("1 "+text[i+1:], bottom)
+	if err != nil {
+		return 0, fmt.Errorf("%q: %q is not a unit of %s", text, strings.TrimSpace(text[i+1:]), bottom)
+	}
+	return v / per, nil
+}
