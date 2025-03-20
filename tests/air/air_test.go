@@ -116,3 +116,46 @@ func TestStatesAreRefusedWithAReason(t *testing.T) {
 }
 
 func second(_ air.State, err error) error { return err }
+
+func TestFromRatioRoundTrip(t *testing.T) {
+	s, _ := air.FromHumidity(17, 0.88, air.SeaLevel)
+	back, err := air.FromRatio(17, s.Ratio, air.SeaLevel)
+	if err != nil {
+		t.Fatal(err)
+	}
+	near(t, back.Humidity, 0.88, 1e-9, "humidity")
+	if _, err := air.FromRatio(17, 0.05, air.SeaLevel); err == nil || !strings.Contains(err.Error(), "fog") {
+		t.Errorf("too much water: %v", err)
+	}
+	if _, err := air.FromRatio(17, 0, air.SeaLevel); err == nil {
+		t.Error("bone dry air is refused")
+	}
+}
+
+func TestMixingTwoAirstreams(t *testing.T) {
+	winter, _ := air.FromHumidity(2, 0.8, air.SeaLevel)
+	room, _ := air.FromHumidity(17, 0.88, air.SeaLevel)
+	m, err := air.Mix(winter, room, 0.25)
+	if err != nil {
+		t.Fatal(err)
+	}
+	near(t, m.Ratio, 0.25*winter.Ratio+0.75*room.Ratio, 1e-12, "moisture mixes in proportion")
+	near(t, m.Enthalpy, 0.25*winter.Enthalpy+0.75*room.Enthalpy, 1e-9, "enthalpy mixes in proportion")
+	if m.Dry < 13 || m.Dry > 13.5 {
+		t.Errorf("a quarter of 2 C air in 17 C air is about 13.2 C, not %v", m.Dry)
+	}
+	same, _ := air.Mix(room, room, 0.6)
+	near(t, same.Dry, 17, 1e-9, "a stream mixed with itself")
+	if _, err := air.Mix(winter, room, 1.5); err == nil {
+		t.Error("a share past one is refused")
+	}
+	high, _ := air.FromHumidity(17, 0.88, air.PressureAt(1000))
+	if _, err := air.Mix(winter, high, 0.5); err == nil {
+		t.Error("streams at two pressures are refused")
+	}
+	hot, _ := air.FromHumidity(35, 0.95, air.SeaLevel)
+	cold, _ := air.FromHumidity(-10, 0.95, air.SeaLevel)
+	if _, err := air.Mix(hot, cold, 0.5); err == nil || !strings.Contains(err.Error(), "fog") {
+		t.Errorf("hot wet air into frost fogs: %v", err)
+	}
+}

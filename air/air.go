@@ -152,3 +152,33 @@ func wetBulb(t, w, p float64) float64 {
 
 // Condenses reports whether air in state s leaves water on a surface at t C.
 func (s State) Condenses(surface float64) bool { return surface <= s.Dew }
+
+// FromRatio is the state of air at a dry bulb t C holding ratio kg of water a kg of dry
+// air, at pressure p Pa.
+func FromRatio(t, ratio, p float64) (State, error) {
+	if math.IsNaN(ratio) || ratio <= 0 {
+		return State{}, fmt.Errorf("air holding %v kg of water a kg is not air a room has", ratio)
+	}
+	e := ratio * p / (Ratio + ratio)
+	es := SaturationPressure(t)
+	if e > es*(1+1e-9) {
+		return State{}, fmt.Errorf("air at %v C cannot hold %.2f g of water a kg; it would fog", t, ratio*1000)
+	}
+	return FromHumidity(t, math.Min(e/es, 1), p)
+}
+
+// Mix is the state of two airstreams mixed, a share of the first by mass of dry air. The
+// moisture and the enthalpy mix in proportion; the temperature follows from them, and a
+// mix past saturation fogs, which is refused.
+func Mix(a, b State, share float64) (State, error) {
+	if !(share >= 0 && share <= 1) {
+		return State{}, fmt.Errorf("a share of %v is not between 0 and 1", share)
+	}
+	if a.Pressure != b.Pressure {
+		return State{}, fmt.Errorf("airstreams at %v and %v Pa cannot be mixed", a.Pressure, b.Pressure)
+	}
+	w := share*a.Ratio + (1-share)*b.Ratio
+	h := share*a.Enthalpy + (1-share)*b.Enthalpy
+	t := (h - 2501*w) / (1.006 + 1.86*w)
+	return FromRatio(t, w, a.Pressure)
+}
