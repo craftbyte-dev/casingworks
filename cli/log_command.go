@@ -7,13 +7,14 @@ import (
 
 	"github.com/craftbyte-dev/casingworks/sensorlog"
 	"github.com/craftbyte-dev/casingworks/species"
+	"github.com/craftbyte-dev/casingworks/svg"
 	"github.com/craftbyte-dev/casingworks/units"
 )
 
 func init() {
 	register("log", command{
 		summary: "hold a room's sensor log to its crop stage's bands and list the excursions",
-		usage: "casingworks log --species S --stage STAGE [--tolerate D] [--alarm D] [--inside SHARE]\n" +
+		usage: "casingworks log --species S --stage STAGE [--tolerate D] [--alarm D] [--inside SHARE] [--svg FILE]\n" +
 			"       [--units us] [--json|--csv|--markdown] <room.csv>",
 		run: logCommand,
 	})
@@ -51,6 +52,7 @@ func logCommand(e env, args []string) error {
 	tolerate := fs.String("tolerate", "30min", "list excursions at least this long")
 	alarm := fs.String("alarm", "2h", "an excursion this long is a finding")
 	insideText := fs.String("inside", "90%", "a series in band less of the time than this is a finding")
+	drawing := fs.String("svg", "", "draw the log against its bands into this SVG file")
 	out := outputFlags(fs)
 	words, err := manyFiles(fs, args)
 	if err != nil {
@@ -142,6 +144,15 @@ func logCommand(e env, args []string) error {
 	if len(docs) == 0 {
 		return fmt.Errorf("%s: the log has no series %s %s sets a band for", words[0], sp.Name, st.Name)
 	}
+	if *drawing != "" {
+		doc, err := logChart(l, sys, sp, st).Render()
+		if err != nil {
+			return err
+		}
+		if err := writeFile(*drawing, doc); err != nil {
+			return err
+		}
+	}
 	if *out.json {
 		if err := writeJSON(e, map[string]any{
 			"species": sp.Key, "stage": st.Name, "from": l.Times[0].Format(timeLayout), "hours": round(l.Span().Hours(), 2),
@@ -191,4 +202,36 @@ func capital(s string) string {
 		return s
 	}
 	return strings.ToUpper(s[:1]) + s[1:]
+}
+
+// logChart draws a log in three panels, temperatures, humidity and carbon dioxide, each
+// over the stage's band.
+func logChart(l sensorlog.Log, sys units.System, sp species.Species, st species.Stage) svg.Chart {
+	conv := func(series string, scale float64) []float64 {
+		out := make([]float64, len(l.Series[series]))
+		for i, v := range l.Series[series] {
+			out[i] = jsonReading(sys, series, v) * scale
+		}
+		return out
+	}
+	c := svg.Chart{Title: fmt.Sprintf("%s %s", sp.Name, st.Name)}
+	temps := svg.Panel{Label: "temperature, " + sys.Temperature}
+	temps.Low, temps.High = jsonReading(sys, sensorlog.Air, st.AirLow), jsonReading(sys, sensorlog.Air, st.AirHigh)
+	for _, s := range []struct{ series, colour string }{{sensorlog.Air, "#1f5f8b"}, {sensorlog.Bed, "#b5651d"}} {
+		if l.Has(s.series) {
+			temps.Lines = append(temps.Lines, svg.Line{Name: seriesWord(s.series), Times: l.Times, Values: conv(s.series, 1), Colour: s.colour})
+		}
+	}
+	if len(temps.Lines) > 0 {
+		c.Panels = append(c.Panels, temps)
+	}
+	if l.Has(sensorlog.Humidity) {
+		c.Panels = append(c.Panels, svg.Panel{Label: "humidity, %", Low: st.HumidityLow * 100, High: st.HumidityHigh * 100,
+			Lines: []svg.Line{{Name: "humidity", Times: l.Times, Values: conv(sensorlog.Humidity, 100), Colour: "#2e8b57"}}})
+	}
+	if l.Has(sensorlog.CO2) {
+		c.Panels = append(c.Panels, svg.Panel{Label: "carbon dioxide, ppm", Low: 0, High: st.CO2Max,
+			Lines: []svg.Line{{Name: "carbon dioxide", Times: l.Times, Values: conv(sensorlog.CO2, 1), Colour: "#8b2e5f"}}})
+	}
+	return c
 }

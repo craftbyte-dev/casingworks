@@ -1,6 +1,9 @@
 package cli_test
 
 import (
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/craftbyte-dev/casingworks/cli"
@@ -75,5 +78,39 @@ func TestLogRefusalsAndFailures(t *testing.T) {
 	gone := writeTemp(t, "gone.csv", "time,air,co2\n2025-03-21 00:00,,900\n2025-03-21 01:00,,900\n")
 	if r := run("log", "--species", "white", "--stage", "cropping", gone); r.code != cli.Failed {
 		t.Errorf("every air reading missing: %d %s", r.code, r.err)
+	}
+}
+
+func TestLogDrawsTheBands(t *testing.T) {
+	out := filepath.Join(t.TempDir(), "room4.svg")
+	r := run("log", "--species", "white", "--stage", "cropping", "--svg", out, roomLog)
+	code(t, r, cli.Findings)
+	b, err := os.ReadFile(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc := string(b)
+	for _, want := range []string{"<svg", "White button cropping", "temperature, C", "humidity, %", "carbon dioxide, ppm",
+		"<title>compost</title>", "#dff0d8", "</svg>"} {
+		if !strings.Contains(doc, want) {
+			t.Errorf("the drawing lacks %q", want)
+		}
+	}
+	r = run("log", "--species", "white", "--stage", "cropping", "--units", "us", "--svg", out, roomLog)
+	code(t, r, cli.Findings)
+	b, _ = os.ReadFile(out)
+	if !strings.Contains(string(b), "temperature, F") {
+		t.Error("the drawing should follow --units")
+	}
+	r = run("log", "--species", "white", "--stage", "cropping", "--svg", filepath.Join(t.TempDir(), "no", "such", "x.svg"), roomLog)
+	if r.code != cli.Failed || !strings.Contains(r.err, "could not write") {
+		t.Errorf("an unwritable path: %d %s", r.code, r.err)
+	}
+	co2 := writeTemp(t, "co2.csv", "time,co2\n2025-03-21 00:00,900\n2025-03-21 01:00,950\n")
+	r = run("log", "--species", "white", "--stage", "cropping", "--svg", out, co2)
+	code(t, r, cli.OK)
+	b, _ = os.ReadFile(out)
+	if strings.Contains(string(b), "temperature") {
+		t.Error("a log without temperatures draws no temperature panel")
 	}
 }
