@@ -1,6 +1,9 @@
 package cli_test
 
 import (
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/craftbyte-dev/casingworks/cli"
@@ -53,4 +56,30 @@ func TestScheduleRefusals(t *testing.T) {
 	refused(t, run(schedule("--json", "--csv")...), "only one of")
 	refused(t, run(schedule("--units", "x")...), "no unit system")
 	refused(t, run(schedule("farm")...), "takes no file")
+}
+
+func TestScheduleDrawsTheRooms(t *testing.T) {
+	out := filepath.Join(t.TempDir(), "rooms.svg")
+	r := run(schedule("--svg", out, "--weeks", "10")...)
+	code(t, r, cli.OK)
+	b, err := os.ReadFile(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc := string(b)
+	for _, want := range []string{"White button in 6 rooms", "room 6", "#2e8b57", "#a0785a", "flush 3 ", "cook-out"} {
+		if !strings.Contains(doc, want) {
+			t.Errorf("lacks %q", want)
+		}
+	}
+	r = run("schedule", "--species", "oyster", "--rooms", "2", "--start", "2025-04-01", "--svg", out)
+	code(t, r, cli.OK)
+	b, _ = os.ReadFile(out)
+	if !strings.Contains(string(b), "clear and clean") {
+		t.Error("blocks end with a clean")
+	}
+	r = run(schedule("--svg", filepath.Join(t.TempDir(), "no", "x.svg"))...)
+	if r.code != cli.Failed {
+		t.Errorf("an unwritable path: %d", r.code)
+	}
 }

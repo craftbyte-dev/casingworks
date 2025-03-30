@@ -6,6 +6,7 @@ import (
 	"github.com/craftbyte-dev/casingworks/crop"
 	"github.com/craftbyte-dev/casingworks/species"
 	"github.com/craftbyte-dev/casingworks/substrate"
+	"github.com/craftbyte-dev/casingworks/svg"
 	"github.com/craftbyte-dev/casingworks/units"
 )
 
@@ -13,7 +14,7 @@ func init() {
 	register("schedule", command{
 		summary: "stagger crops through a farm's rooms and total the pick week by week",
 		usage: "casingworks schedule --species S --rooms N --start DATE [--weeks N] [--from STAGE] [--pace P]\n" +
-			"       [--substrate W] [--yield KG/T] [--fills] [--units us] [--json|--csv|--markdown]",
+			"       [--substrate W] [--yield KG/T] [--fills] [--svg FILE] [--units us] [--json|--csv|--markdown]",
 		run: scheduleCommand,
 	})
 	examples["schedule"] = `casingworks schedule --species white --rooms 6 --start 2025-04-01 --from "case run" --substrate 32t --weeks 16`
@@ -42,6 +43,7 @@ func scheduleCommand(e env, args []string) error {
 	sub := fs.String("substrate", "", "the wet compost or substrate in each room, for the crop")
 	yield := fs.String("yield", "", "the crop a tonne of substrate gives, such as 330kg/t; from the species if not given")
 	showFills := fs.Bool("fills", false, "list the fills room by room instead of the weekly pick")
+	drawing := fs.String("svg", "", "draw the rooms' crops as bars into this SVG file")
 	out := outputFlags(fs)
 	if err := noFiles(fs, args); err != nil {
 		return err
@@ -94,6 +96,15 @@ func scheduleCommand(e env, args []string) error {
 		return usagef("--yield needs the --substrate in each room")
 	}
 	ws := crop.Weekly(fills, perFill, start, until)
+	if *drawing != "" {
+		doc, err := rotationChart(sp, *rooms, fills).Render()
+		if err != nil {
+			return err
+		}
+		if err := writeFile(*drawing, doc); err != nil {
+			return err
+		}
+	}
 	if *out.json {
 		fd := make([]map[string]any, len(fills))
 		for i, f := range fills {
@@ -133,4 +144,27 @@ func scheduleCommand(e env, args []string) error {
 		sh.note("Each crop is reckoned at %s.", sys.Write(perFill, units.Mass, 0))
 	}
 	return out.write(e, sh)
+}
+
+// rotationChart draws each room's crops as bars: growing stages in grey, flushes in green
+// and the turnaround in brown.
+func rotationChart(sp species.Species, rooms int, fills []crop.Fill) svg.Gantt {
+	g := svg.Gantt{Title: fmt.Sprintf("%s in %d rooms", sp.Name, rooms), Rows: make([]svg.Row, rooms)}
+	for i := range g.Rows {
+		g.Rows[i].Label = fmt.Sprintf("room %d", i+1)
+	}
+	for _, f := range fills {
+		last := len(f.Cycle.Steps) - 1
+		for i, s := range f.Cycle.Steps {
+			c := "#8c9aa6"
+			switch {
+			case s.Flush > 0:
+				c = "#2e8b57"
+			case i == last || (sp.Substrate == species.Compost && i == last-1):
+				c = "#a0785a"
+			}
+			g.Rows[f.Room-1].Bars = append(g.Rows[f.Room-1].Bars, svg.Bar{Label: s.Name, Start: s.Start, End: s.End, Colour: c})
+		}
+	}
+	return g
 }
