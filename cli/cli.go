@@ -113,7 +113,7 @@ var groups = []struct {
 	commands []string
 }{
 	{"the crop", []string{"species", "spawn", "cycle", "schedule", "forecast", "yield"}},
-	{"picking and the cold store", []string{"grade", "pickers", "crew", "chill"}},
+	{"picking and the cold store", []string{"grade", "pickers", "crew", "chill", "shelf"}},
 	{"compost and substrate", []string{"compost", "pasteur", "casing", "blocks", "sterilise"}},
 	{"rooms and air", []string{"room", "air", "ventilate", "cooling", "humidify", "log"}},
 }
