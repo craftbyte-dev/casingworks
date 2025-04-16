@@ -2,9 +2,10 @@
 // is favoured by and the hygiene that keeps it out, and reads a room log for the hours the
 // room spent in that climate.
 //
-// The climates are those the growing literature gives for each agent at its worst. A room
-// spending time in one does not mean the disease is there; it means the room is doing the
-// disease's work for it if it ever arrives.
+// The climates are those the growing literature gives for each agent at its worst, set
+// above the usual cropping climate where an agent is always present but held back by a
+// cool room. A room spending time in one does not mean the disease is there; it means the
+// room is doing the disease's work for it if it ever arrives.
 package disease
 
 import (
@@ -45,7 +46,7 @@ var all = []Disease{
 		Hosts:   []string{"white", "brown"},
 		Signs:   "spotted caps, bent and split stems, and dry onion-like masses in place of mushrooms",
 		Spread:  "flies, pickers' hands and water splash from the casing",
-		Favours: Climate{TempLow: 15, TempHigh: 24, Humidity: 0.85},
+		Favours: Climate{TempLow: 18, TempHigh: 24, Humidity: 0.85},
 		Controls: []string{"keep the flies out with fine screens and traps",
 			"cover a patch with salt or a damp cloth before picking round it",
 			"pick infected rooms last and wash between rooms", "cook out at the end of every crop"},
@@ -55,7 +56,7 @@ var all = []Disease{
 		Hosts:   []string{"white", "brown"},
 		Signs:   "soft white masses in place of mushrooms, weeping amber drops and smelling foul",
 		Spread:  "the casing, its water and the soil it was dug from",
-		Favours: Climate{TempLow: 16, TempHigh: 28, Humidity: 0.9},
+		Favours: Climate{TempLow: 20, TempHigh: 28, Humidity: 0.9},
 		Controls: []string{"use casing from a clean source and keep it off the floor",
 			"cover patches before they weep", "cook out at the end of every crop"},
 	},

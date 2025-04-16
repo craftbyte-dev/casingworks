@@ -10,7 +10,7 @@ func TestDiseaseListsTheCatalogue(t *testing.T) {
 	r := run("disease")
 	code(t, r, cli.OK)
 	contains(t, r, "disease", "agent", "kind", "favoured by", "dry-bubble", "Lecanicillium fungicola",
-		"15 to 24 C, humidity 85% and over", "14 to 25 C, humidity 92% and over, wet caps", "any climate",
+		"18 to 24 C, humidity 85% and over", "14 to 25 C, humidity 92% and over, wet caps", "any climate",
 		"7 diseases of mushroom crops.")
 }
 
