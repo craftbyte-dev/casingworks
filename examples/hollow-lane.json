@@ -1,0 +1,265 @@
+{
+  "farm": "Hollow Lane",
+  "rooms": [
+    {
+      "name": "1",
+      "length_m": 22,
+      "width_m": 6.4,
+      "height_m": 4.6,
+      "rows": 2,
+      "tiers": 6,
+      "bed_width_m": 1.4,
+      "bed_length_m": 20,
+      "floor_m": 0.3,
+      "gap_m": 0.62
+    },
+    {
+      "name": "2",
+      "length_m": 22,
+      "width_m": 6.4,
+      "height_m": 4.6,
+      "rows": 2,
+      "tiers": 6,
+      "bed_width_m": 1.4,
+      "bed_length_m": 20,
+      "floor_m": 0.3,
+      "gap_m": 0.62
+    },
+    {
+      "name": "3",
+      "length_m": 22,
+      "width_m": 6.4,
+      "height_m": 4.6,
+      "rows": 2,
+      "tiers": 6,
+      "bed_width_m": 1.4,
+      "bed_length_m": 20,
+      "floor_m": 0.3,
+      "gap_m": 0.62
+    },
+    {
+      "name": "4",
+      "length_m": 22,
+      "width_m": 6.4,
+      "height_m": 4.6,
+      "rows": 2,
+      "tiers": 6,
+      "bed_width_m": 1.4,
+      "bed_length_m": 20,
+      "floor_m": 0.3,
+      "gap_m": 0.62
+    },
+    {
+      "name": "5",
+      "length_m": 22,
+      "width_m": 6.4,
+      "height_m": 4.6,
+      "rows": 2,
+      "tiers": 6,
+      "bed_width_m": 1.4,
+      "bed_length_m": 20,
+      "floor_m": 0.3,
+      "gap_m": 0.62
+    },
+    {
+      "name": "6",
+      "length_m": 22,
+      "width_m": 6.4,
+      "height_m": 4.6,
+      "rows": 2,
+      "tiers": 6,
+      "bed_width_m": 1.4,
+      "bed_length_m": 20,
+      "floor_m": 0.3,
+      "gap_m": 0.62
+    }
+  ],
+  "fills": [
+    {
+      "room": "1",
+      "species": "white",
+      "filled": "2025-01-06",
+      "substrate_kg": 32000,
+      "picks_kg": [
+        4564,
+        3044,
+        1509
+      ],
+      "emptied": "2025-02-21"
+    },
+    {
+      "room": "2",
+      "species": "white",
+      "filled": "2025-01-13",
+      "substrate_kg": 32000,
+      "picks_kg": [
+        4749,
+        3280,
+        1434
+      ],
+      "emptied": "2025-02-28"
+    },
+    {
+      "room": "3",
+      "species": "white",
+      "filled": "2025-01-20",
+      "substrate_kg": 32000,
+      "picks_kg": [
+        4774,
+        3122,
+        1425
+      ],
+      "emptied": "2025-03-07"
+    },
+    {
+      "room": "4",
+      "species": "white",
+      "filled": "2025-01-27",
+      "substrate_kg": 32000,
+      "picks_kg": [
+        4347,
+        2873,
+        1258
+      ],
+      "emptied": "2025-03-14"
+    },
+    {
+      "room": "5",
+      "species": "white",
+      "filled": "2025-02-03",
+      "substrate_kg": 32000,
+      "picks_kg": [
+        4437,
+        2968,
+        1449
+      ],
+      "emptied": "2025-03-21"
+    },
+    {
+      "room": "6",
+      "species": "brown",
+      "filled": "2025-02-10",
+      "substrate_kg": 32000,
+      "picks_kg": [
+        4676,
+        2932,
+        1327
+      ],
+      "emptied": "2025-03-28"
+    },
+    {
+      "room": "1",
+      "species": "white",
+      "filled": "2025-02-24",
+      "substrate_kg": 32000,
+      "picks_kg": [
+        4428,
+        2941,
+        1463
+      ],
+      "emptied": "2025-04-11"
+    },
+    {
+      "room": "2",
+      "species": "white",
+      "filled": "2025-03-03",
+      "substrate_kg": 32000,
+      "picks_kg": [
+        4700,
+        3265,
+        1482
+      ],
+      "emptied": "2025-04-18"
+    },
+    {
+      "room": "3",
+      "species": "white",
+      "filled": "2025-03-10",
+      "substrate_kg": 32000,
+      "picks_kg": [
+        4618,
+        2971,
+        1380
+      ],
+      "emptied": "2025-04-25"
+    },
+    {
+      "room": "4",
+      "species": "white",
+      "filled": "2025-03-17",
+      "substrate_kg": 32000,
+      "picks_kg": [
+        4403,
+        2918,
+        1393
+      ],
+      "emptied": "2025-05-02"
+    },
+    {
+      "room": "5",
+      "species": "white",
+      "filled": "2025-03-24",
+      "substrate_kg": 32000,
+      "picks_kg": [
+        4587,
+        2988,
+        1401
+      ],
+      "emptied": "2025-05-09"
+    },
+    {
+      "room": "6",
+      "species": "brown",
+      "filled": "2025-03-31",
+      "substrate_kg": 32000,
+      "picks_kg": [
+        4424,
+        3032,
+        1393
+      ],
+      "emptied": "2025-05-16"
+    },
+    {
+      "room": "1",
+      "species": "white",
+      "filled": "2025-04-14",
+      "substrate_kg": 32000,
+      "picks_kg": [
+        4674
+      ]
+    },
+    {
+      "room": "2",
+      "species": "white",
+      "filled": "2025-04-21",
+      "substrate_kg": 32000,
+      "picks_kg": [
+        4706
+      ]
+    },
+    {
+      "room": "3",
+      "species": "white",
+      "filled": "2025-04-28",
+      "substrate_kg": 32000
+    },
+    {
+      "room": "4",
+      "species": "white",
+      "filled": "2025-05-05",
+      "substrate_kg": 32000
+    },
+    {
+      "room": "5",
+      "species": "white",
+      "filled": "2025-05-12",
+      "substrate_kg": 32000
+    },
+    {
+      "room": "6",
+      "species": "brown",
+      "filled": "2025-05-19",
+      "substrate_kg": 32000
+    }
+  ]
+}
