@@ -72,6 +72,18 @@ var Habits = map[string]Habit{
 	"pioppino":  {0.15, 0.25, 0.60, 0.65},
 }
 
+// CompostDry is the dry share of phase III compost as filled.
+const CompostDry = 0.32
+
+// DryShare is the dry part of a species' substrate as filled: the middle of its blocks'
+// moisture band, or compost's for a species grown on compost.
+func DryShare(sp species.Species) float64 {
+	if h, ok := Habits[sp.Key]; ok {
+		return 1 - (h.MoistureLow+h.MoistureHigh)/2
+	}
+	return CompostDry
+}
+
 // Recipe is what a block is made to.
 type Recipe struct {
 	Base, Supplement Material
