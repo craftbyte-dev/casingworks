@@ -1,0 +1,179 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: gofmt, vet and staticcheck
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23.5"
+          cache: false
+      - name: gofmt
+        run: |
+          out=$(gofmt -l .)
+          if [ -n "$out" ]; then echo "not formatted:"; echo "$out"; exit 1; fi
+      - name: vet
+        run: go vet ./...
+      - name: vet for windows and macos
+        run: |
+          GOOS=windows go vet ./...
+          GOOS=darwin go vet ./...
+      - name: staticcheck
+        run: go run honnef.co/go/tools/cmd/staticcheck@2024.1.1 ./...
+
+  test:
+    name: tests on ${{ matrix.os }} go ${{ matrix.go }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022, macos-latest]
+        go: ["1.23.5"]
+        include:
+          - os: ubuntu-24.04
+            go: "1.24.0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go }}
+          cache: false
+      - name: build
+        run: go build ./...
+      - name: test
+        run: go test -count=1 -shuffle=on ./...
+
+  coverage:
+    name: coverage
+    runs-on: ubuntu-24.04
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23.5"
+          cache: false
+      - name: test with coverage across every package
+        run: go test -count=1 -race -timeout 30m -coverpkg=./... -coverprofile=coverage.out ./...
+      - name: at least 90 percent
+        run: |
+          total=$(go tool cover -func=coverage.out | awk '/^total:/ {sub("%", "", $3); print $3}')
+          echo "total coverage $total%"
+          awk -v t="$total" 'BEGIN { exit !(t >= 90) }'
+
+  examples:
+    name: examples through the command line
+    runs-on: ubuntu-24.04
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23.5"
+          cache: false
+      - name: build
+        run: go build -o casingworks ./cmd/casingworks
+      - name: the crop
+        # 0 is in order, 3 a finding; anything else is a failure
+        run: |
+          expect() {
+            want=$1; shift
+            set +e; "$@"; got=$?; set -e
+            if [ "$got" -ne "$want" ]; then echo "exit $got from $*, wanted $want"; exit 1; fi
+          }
+          expect 0 ./casingworks species
+          expect 0 ./casingworks species "lion's mane"
+          expect 0 ./casingworks spawn --species white --fill 24t --rate 0.6% --bed 24C --price 3.10
+          expect 0 ./casingworks cycle --species white --start 2025-04-01 --from "case run"
+          expect 0 ./casingworks schedule --species white --rooms 6 --start 2025-04-01 --from "case run" --substrate 32t --weeks 16
+          expect 0 ./casingworks forecast --species white --start 2025-04-01 --from "case run" --substrate 32t --area 336m2
+          expect 0 ./casingworks yield --species white --substrate 32t --picked 4600kg,3100kg --area 336m2
+          expect 3 ./casingworks yield --species white --substrate 32t --picked 3800kg,2300kg,1100kg
+      - name: compost and substrate
+        run: |
+          expect() {
+            want=$1; shift
+            set +e; "$@"; got=$?; set -e
+            if [ "$got" -ne "$want" ]; then echo "exit $got from $*, wanted $want"; exit 1; fi
+          }
+          expect 3 ./casingworks compost --moisture 74% --nitrogen 1.6% --with chicken straw=10t chicken=6t gypsum=600kg water=30t
+          expect 0 ./casingworks pasteur examples/tunnel-2.csv
+          expect 0 ./casingworks casing --area 336m2 --depth 50mm --lime 20% --delivered 55% --target 80% --bale 6m3
+          expect 0 ./casingworks blocks --species shiitake --bags 1200 --wet 2.5kg --supplement 18%
+          expect 0 ./casingworks sterilise --target 45min examples/autoclave-run.csv
+      - name: rooms and air
+        run: |
+          expect() {
+            want=$1; shift
+            set +e; "$@"; got=$?; set -e
+            if [ "$got" -ne "$want" ]; then echo "exit $got from $*, wanted $want"; exit 1; fi
+          }
+          expect 0 ./casingworks room --length 22m --width 5.4m --height 4.6m --rows 2 --tiers 6 --fill 95kg/m2
+          expect 3 ./casingworks air --dry 17C --wet 15.7C --species white --stage cropping --surface 14.5C
+          expect 0 ./casingworks ventilate --species white --stage cropping --substrate 32t --volume 546m3 --fan 1500m3/h
+          expect 0 ./casingworks cooling --species white --stage cropping --substrate 32t --length 22m --width 5.4m --height 4.6m --outside 28C --pickers 6 --equipment 2.2kW
+          expect 0 ./casingworks humidify --outside 2C --outside-humidity 80% --room 17C --humidity 88% --fresh 1300m3/h --recirculate 6000m3/h
+          expect 3 ./casingworks log --species white --stage cropping examples/room4-cropping.csv
+          expect 3 ./casingworks log --species white --stage cropping --units us --json examples/room4-cropping.csv
+      - name: picking and the cold store
+        run: |
+          expect() {
+            want=$1; shift
+            set +e; "$@"; got=$?; set -e
+            if [ "$got" -ne "$want" ]; then echo "exit $got from $*, wanted $want"; exit 1; fi
+          }
+          expect 3 ./casingworks grade examples/room4-picks.csv --seconds "open cup,flat" --share 25%
+          expect 0 ./casingworks grade examples/room4-picks.csv --flush 3 --markdown
+          expect 3 ./casingworks pickers examples/room4-picks.csv --rate 20kg
+          expect 0 ./casingworks pickers examples/room4-picks.csv --days --units us
+          expect 0 ./casingworks crew --species white --substrate 32t --from examples/room4-picks.csv --rate 24kg
+          expect 0 ./casingworks chill --species white --crop 1616kg --picked 18C --to 3C --air 0.5C
+          expect 3 ./casingworks shelf --species white examples/pallet-coldchain.csv --held 2d@5C --need 2d
+      - name: disease and hygiene
+        # Room 2's log is damp on purpose: a humidifier stuck on through a night
+        run: |
+          expect() {
+            want=$1; shift
+            set +e; "$@"; got=$?; set -e
+            if [ "$got" -ne "$want" ]; then echo "exit $got from $*, wanted $want"; exit 1; fi
+          }
+          expect 0 ./casingworks disease
+          expect 0 ./casingworks disease cobweb
+          expect 0 ./casingworks risk examples/room4-cropping.csv --species white
+          expect 3 ./casingworks risk examples/room2-damp.csv --species white
+          expect 3 ./casingworks pests --temp 19C --for 5wk
+          expect 0 ./casingworks pests examples/room4-cropping.csv --pest sciarid
+          expect 0 ./casingworks cookout examples/room4-cookout.csv
+          expect 0 ./casingworks dilute
+          expect 0 ./casingworks dilute --product hypochlorite --use footbath --make 50L
+          expect 3 ./casingworks dilute --product hypochlorite --use watering --ratio 1:500
+      - name: the farm record
+        run: |
+          ./casingworks info examples/hollow-lane.json
+          ./casingworks info --units us --on 2025-03-01 examples/hollow-lane.json
+          ./casingworks lint --strict examples/hollow-lane.json
+          set +e; ./casingworks lint --strict --on 2025-09-01 examples/hollow-lane.json; code=$?; set -e
+          test "$code" -eq 3
+      - name: drawings
+        run: |
+          ./casingworks log --species white --stage cropping --svg log.svg examples/room4-cropping.csv || true
+          ./casingworks schedule --species white --rooms 6 --start 2025-04-01 --from "case run" --substrate 32t --svg rooms.svg
+          for f in log.svg rooms.svg; do grep -q '</svg>' "$f"; done
+      - name: help for every command
+        run: |
+          ./casingworks help
+          for c in $(./casingworks help | awk '/^  [a-z]/ {print $1}'); do ./casingworks help "$c" > /dev/null; done

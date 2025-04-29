@@ -52,6 +52,11 @@ func TestLogJSONAndMarkdown(t *testing.T) {
 	if co2["excursions"].(float64) != 1 || len(co2["listed"].([]any)) != 1 || co2["max"].(float64) != 2414 {
 		t.Errorf("carbon dioxide: %v", co2)
 	}
+	for _, s := range series {
+		if l, ok := s.(map[string]any)["listed"].([]any); !ok || l == nil {
+			t.Errorf("a series lists its excursions as a list, even an empty one: %v", s)
+		}
+	}
 	hum := series[2].(map[string]any)
 	if hum["missing"].(float64) <= 0 {
 		t.Errorf("two humidity readings are missing: %v", hum)

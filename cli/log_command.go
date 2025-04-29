@@ -111,7 +111,7 @@ func logCommand(e env, args []string) error {
 		if series == sensorlog.CO2 {
 			bandText = "up to " + reading(sys, series, high)
 		}
-		var listed []map[string]any
+		listed := []map[string]any{}
 		for _, x := range b.Excursions {
 			if x.Hours() < tol {
 				continue
