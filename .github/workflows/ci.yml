@@ -168,6 +168,17 @@ jobs:
           ./casingworks lint --strict examples/hollow-lane.json
           set +e; ./casingworks lint --strict --on 2025-09-01 examples/hollow-lane.json; code=$?; set -e
           test "$code" -eq 3
+      - name: the record takes a crop's work
+        run: |
+          before=$(sha256sum < examples/hollow-lane.json)
+          cp examples/hollow-lane.json season.json
+          ./casingworks record pick --room 3 --picked 4520kg season.json
+          ./casingworks record pick --room 3 --picked 3010kg season.json
+          ./casingworks record empty --room 1 --on 2025-05-29 season.json
+          ./casingworks record fill --room 1 --species white --filled 2025-06-02 --substrate 32t season.json
+          ./casingworks lint season.json
+          ./casingworks info season.json
+          test "$before" = "$(sha256sum < examples/hollow-lane.json)"
       - name: drawings
         run: |
           ./casingworks log --species white --stage cropping --svg log.svg examples/room4-cropping.csv || true
