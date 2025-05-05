@@ -166,6 +166,8 @@ jobs:
           ./casingworks info examples/hollow-lane.json
           ./casingworks info --units us --on 2025-03-01 examples/hollow-lane.json
           ./casingworks lint --strict examples/hollow-lane.json
+          ./casingworks yields --done --sort efficiency examples/hollow-lane.json
+          ./casingworks yields --room 1 --units us examples/hollow-lane.json
           set +e; ./casingworks lint --strict --on 2025-09-01 examples/hollow-lane.json; code=$?; set -e
           test "$code" -eq 3
       - name: the record takes a crop's work
