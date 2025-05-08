@@ -104,11 +104,7 @@ func yieldsCommand(e env, args []string) error {
 	if len(lines) == 0 {
 		return usagef("the record has no crops to list")
 	}
-	var sumPicked, sumDry float64
-	for _, c := range lines {
-		sumPicked += c.fill.Picked()
-		sumDry += c.fill.Substrate * substrate.DryShare(c.sp)
-	}
+	sumPicked, sumDry := cropSums(lines)
 	if *out.json {
 		list := []map[string]any{}
 		for _, c := range lines {
@@ -122,6 +118,12 @@ func yieldsCommand(e env, args []string) error {
 		}
 		return writeJSON(e, map[string]any{"crops": list, "picked_kg": round(sumPicked, 1), "efficiency": round(sumPicked/sumDry, 4)})
 	}
+	return out.write(e, yieldsSheet(lines, sys, *done, *by == "efficiency"))
+}
+
+// yieldsSheet is the table yields writes; best tells it the lines run best first.
+func yieldsSheet(lines []cropLine, sys units.System, done, best bool) sheet {
+	sumPicked, sumDry := cropSums(lines)
 	sh := sheet{head: []string{"room", "species", "filled", "emptied", "flushes", "picked", "efficiency", "a tonne", "a square metre"}}
 	for _, c := range lines {
 		emptied := c.fill.Emptied
@@ -137,13 +139,22 @@ func yieldsCommand(e env, args []string) error {
 	}
 	sh.note("%s, %s picked at %s over all.", capital(plural(len(lines), "crop")), sys.Tonnage(sumPicked, 1),
 		percent(sumPicked/sumDry, 1))
-	if !*done {
+	if !done {
 		sh.note("Crops still in count what is picked so far; --done lists only those emptied.")
 	}
-	if len(lines) > 1 && *by == "efficiency" {
+	if len(lines) > 1 && best {
 		best, worst := lines[0], lines[len(lines)-1]
 		sh.note("%s.", fmt.Sprintf("The best crop, room %s filled on %s, beat the worst, room %s filled on %s, by %s points",
 			best.fill.Room, best.fill.Filled, worst.fill.Room, worst.fill.Filled, number((best.efficiency-worst.efficiency)*100, 1)))
 	}
-	return out.write(e, sh)
+	return sh
+}
+
+// cropSums is the crop picked over every line and the dry substrate it came from.
+func cropSums(lines []cropLine) (picked, dry float64) {
+	for _, c := range lines {
+		picked += c.fill.Picked()
+		dry += c.fill.Substrate * substrate.DryShare(c.sp)
+	}
+	return picked, dry
 }

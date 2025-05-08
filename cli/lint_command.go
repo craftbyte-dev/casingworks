@@ -58,24 +58,12 @@ func lintCommand(e env, args []string) error {
 			return err
 		}
 	} else {
-		sh := sheet{head: []string{"at", "kind", "message"}}
-		for _, p := range problems {
-			sh.row(p.At, "problem", p.Message)
-		}
-		for _, w := range warnings {
-			sh.row(w.At, "warning", w.Message)
-		}
-		switch {
-		case len(problems) > 0:
-			sh.note("%s: %s; the warnings wait until they are put right.", words[0], plural(len(problems), "problem"))
-		case len(warnings) > 0:
-			sh.note("%s: no problems, %s.", words[0], plural(len(warnings), "warning"))
-		case !*out.csv && !*out.markdown:
+		if len(problems)+len(warnings) == 0 && !*out.csv && !*out.markdown {
 			// A clean record has no table to print.
 			_, err := fmt.Fprintf(e.stdout, "%s: no problems and no warnings.\n", words[0])
 			return err
 		}
-		if err := out.write(e, sh); err != nil {
+		if err := out.write(e, lintSheet(words[0], problems, warnings)); err != nil {
 			return err
 		}
 	}
@@ -83,4 +71,22 @@ func lintCommand(e env, args []string) error {
 		return errFindings
 	}
 	return nil
+}
+
+// lintSheet is the table lint writes.
+func lintSheet(path string, problems, warnings []farm.Problem) sheet {
+	sh := sheet{head: []string{"at", "kind", "message"}}
+	for _, p := range problems {
+		sh.row(p.At, "problem", p.Message)
+	}
+	for _, w := range warnings {
+		sh.row(w.At, "warning", w.Message)
+	}
+	switch {
+	case len(problems) > 0:
+		sh.note("%s: %s; the warnings wait until they are put right.", path, plural(len(problems), "problem"))
+	case len(warnings) > 0:
+		sh.note("%s: no problems, %s.", path, plural(len(warnings), "warning"))
+	}
+	return sh
 }

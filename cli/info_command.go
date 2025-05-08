@@ -83,19 +83,44 @@ func infoCommand(e env, args []string) error {
 			return err
 		}
 	}
-	type summary struct {
-		room           farm.Room
-		fills          int
-		picked, effSum float64
-		effN           int
-		now            string
-		nowSpecies     string
-		nowDay         int
+	rows, total := roomSummaries(rec, on)
+	problems := rec.Check()
+	if *out.json {
+		list := []map[string]any{}
+		for _, s := range rows {
+			row := map[string]any{"room": s.room.Name, "bed_area_m2": round(s.room.Shelves().BedArea(), 1), "fills": s.fills,
+				"picked_kg": round(s.picked, 1)}
+			if s.effN > 0 {
+				row["efficiency"] = round(s.effSum/float64(s.effN), 4)
+			}
+			if s.nowSpecies != "" {
+				row["now"] = map[string]any{"species": s.nowSpecies, "day": s.nowDay}
+			}
+			list = append(list, row)
+		}
+		return writeJSON(e, map[string]any{"farm": rec.Name, "on": on.Format(dateLayout), "rooms": list,
+			"fills": len(rec.Fills), "picked_kg": round(total, 1), "problems": len(problems)})
 	}
-	var rows []summary
+	return out.write(e, infoSheet(rec, rows, total, on, sys, len(problems)))
+}
+
+// roomSummary is a room of a record as info sums it up.
+type roomSummary struct {
+	room           farm.Room
+	fills          int
+	picked, effSum float64
+	effN           int
+	now            string
+	nowSpecies     string
+	nowDay         int
+}
+
+// roomSummaries sums up each room of a record as of a day, and the farm's whole crop.
+func roomSummaries(rec farm.Farm, on time.Time) ([]roomSummary, float64) {
+	var rows []roomSummary
 	total := 0.0
 	for _, r := range rec.Rooms {
-		s := summary{room: r, now: "empty"}
+		s := roomSummary{room: r, now: "empty"}
 		for _, x := range rec.FillsOf(r.Name) {
 			s.fills++
 			s.picked += x.Picked()
@@ -114,23 +139,11 @@ func infoCommand(e env, args []string) error {
 		total += s.picked
 		rows = append(rows, s)
 	}
-	problems := rec.Check()
-	if *out.json {
-		list := []map[string]any{}
-		for _, s := range rows {
-			row := map[string]any{"room": s.room.Name, "bed_area_m2": round(s.room.Shelves().BedArea(), 1), "fills": s.fills,
-				"picked_kg": round(s.picked, 1)}
-			if s.effN > 0 {
-				row["efficiency"] = round(s.effSum/float64(s.effN), 4)
-			}
-			if s.nowSpecies != "" {
-				row["now"] = map[string]any{"species": s.nowSpecies, "day": s.nowDay}
-			}
-			list = append(list, row)
-		}
-		return writeJSON(e, map[string]any{"farm": rec.Name, "on": on.Format(dateLayout), "rooms": list,
-			"fills": len(rec.Fills), "picked_kg": round(total, 1), "problems": len(problems)})
-	}
+	return rows, total
+}
+
+// infoSheet is the table info writes.
+func infoSheet(rec farm.Farm, rows []roomSummary, total float64, on time.Time, sys units.System, problems int) sheet {
 	sh := sheet{head: []string{"room", "beds", "fills", "picked", "efficiency", "now"}}
 	for _, s := range rows {
 		eff := ""
@@ -143,8 +156,8 @@ func infoCommand(e env, args []string) error {
 	sh.note("%s: %s and %s, %s picked.", rec.Name, plural(len(rec.Rooms), "room"), plural(len(rec.Fills), "fill"),
 		sys.Tonnage(total, 1))
 	sh.note("Efficiency is over the crops emptied; now is as of %s.", on.Format(dateLayout))
-	if len(problems) > 0 {
-		sh.note("The record has %s; casingworks lint lists them.", plural(len(problems), "problem"))
+	if problems > 0 {
+		sh.note("The record has %s; casingworks lint lists them.", plural(problems, "problem"))
 	}
-	return out.write(e, sh)
+	return sh
 }

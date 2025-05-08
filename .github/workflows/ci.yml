@@ -170,6 +170,12 @@ jobs:
           ./casingworks yields --room 1 --units us examples/hollow-lane.json
           set +e; ./casingworks lint --strict --on 2025-09-01 examples/hollow-lane.json; code=$?; set -e
           test "$code" -eq 3
+      - name: the report
+        run: |
+          ./casingworks report --out season.md examples/hollow-lane.json
+          grep -q '^## Crops emptied' season.md
+          ./casingworks report --on 2025-09-01 examples/hollow-lane.json > late.md
+          grep -q 'was it emptied' late.md
       - name: the record takes a crop's work
         run: |
           before=$(sha256sum < examples/hollow-lane.json)
