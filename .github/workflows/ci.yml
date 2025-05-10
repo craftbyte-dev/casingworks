@@ -187,6 +187,14 @@ jobs:
           ./casingworks lint season.json
           ./casingworks info season.json
           test "$before" = "$(sha256sum < examples/hollow-lane.json)"
+      - name: a new record reads and lints clean
+        run: |
+          ./casingworks new --name "Kestrel Bank" --rooms 4 --length 22m --width 6.4m --height 4.6m --out new.json
+          ./casingworks lint --strict new.json
+          ./casingworks record fill --room 2 --species white --filled 2025-06-02 --substrate 32t new.json
+          ./casingworks info new.json
+          ./casingworks schema --out farm.schema.json
+          python3 -c "import json; json.load(open('farm.schema.json'))"
       - name: drawings
         run: |
           ./casingworks log --species white --stage cropping --svg log.svg examples/room4-cropping.csv || true
