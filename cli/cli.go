@@ -113,11 +113,12 @@ var groups = []struct {
 	commands []string
 }{
 	{"the crop", []string{"species", "spawn", "cycle", "schedule", "forecast", "yield"}},
-	{"picking and the cold store", []string{"grade", "pickers", "crew", "chill", "shelf"}},
 	{"compost and substrate", []string{"compost", "pasteur", "casing", "blocks", "sterilise"}},
 	{"rooms and air", []string{"room", "air", "ventilate", "cooling", "humidify", "log"}},
-	{"the farm record", []string{"new", "record", "info", "lint", "yields", "report", "schema"}},
+	{"picking and the cold store", []string{"grade", "pickers", "crew", "chill", "shelf"}},
 	{"disease and hygiene", []string{"disease", "risk", "pests", "cookout", "dilute"}},
+	{"the farm record", []string{"new", "record", "info", "lint", "yields", "report", "schema"}},
+	{"help", []string{"explain"}},
 }
 
 // Groups lists the overview's groups and their commands, so tests can hold every command
