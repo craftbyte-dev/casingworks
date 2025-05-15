@@ -195,6 +195,9 @@ jobs:
           ./casingworks info new.json
           ./casingworks schema --out farm.schema.json
           python3 -c "import json; json.load(open('farm.schema.json'))"
+          ./casingworks completion bash > casingworks.bash && bash -n casingworks.bash
+          ./casingworks completion zsh > _casingworks
+          ./casingworks completion fish > casingworks.fish
       - name: drawings
         run: |
           ./casingworks log --species white --stage cropping --svg log.svg examples/room4-cropping.csv || true
