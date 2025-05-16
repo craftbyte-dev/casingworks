@@ -68,10 +68,12 @@ func optionWords(cmd string) string {
 	return strings.Join(words, " ")
 }
 
+// terms are the glossary's terms as one word each: explain reads a hyphen as a space, and
+// a shell's word list cannot hold a space.
 func terms() []string {
 	out := make([]string, len(glossary))
 	for i, t := range glossary {
-		out[i] = spaced(t.name)
+		out[i] = strings.ReplaceAll(t.name, " ", "-")
 	}
 	return out
 }
@@ -151,8 +153,7 @@ func completionCommand(e env, args []string) error {
 			}
 		}
 		b.WriteString("complete -c casingworks -n '__fish_seen_subcommand_from record' -a 'fill pick empty'\n")
-		fmt.Fprintf(&b, "complete -c casingworks -n '__fish_seen_subcommand_from explain' -a %q\n",
-			strings.ReplaceAll(strings.Join(terms(), " "), "\\ ", "_"))
+		fmt.Fprintf(&b, "complete -c casingworks -n '__fish_seen_subcommand_from explain' -a %q\n", strings.Join(terms(), " "))
 	default:
 		return usagef("no completion for %q: bash, zsh or fish", shells[0])
 	}

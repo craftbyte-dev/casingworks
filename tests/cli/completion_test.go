@@ -26,9 +26,13 @@ func TestCompletionScripts(t *testing.T) {
 		}
 	}
 	r := run("completion", "bash")
-	contains(t, r, `spawn\\ run`, `biological\\ efficiency`, "complete -o filenames -F _casingworks casingworks")
+	contains(t, r, `spawn\\ run`, "biological-efficiency", "complete -o filenames -F _casingworks casingworks")
 	r = run("completion", "fish")
-	contains(t, r, "spawn_run", "biological_efficiency")
+	contains(t, r, "spawn_run", "biological-efficiency", "cook-out")
+	// Each completed term reads back as the term.
+	for _, term := range []string{"biological-efficiency", "spawn-run", "half-cooling-time"} {
+		code(t, run("explain", term), cli.OK)
+	}
 }
 
 func TestBashCompletionParses(t *testing.T) {
