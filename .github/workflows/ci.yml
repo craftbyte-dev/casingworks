@@ -122,6 +122,7 @@ jobs:
           expect 0 ./casingworks cycle --species white --start 2025-04-01 --from "case run"
           expect 0 ./casingworks schedule --species white --rooms 6 --start 2025-04-01 --from "case run" --substrate 32t --weeks 16
           expect 0 ./casingworks forecast --species white --start 2025-04-01 --from "case run" --substrate 32t --area 336m2
+          expect 0 ./casingworks water --area 336m2 --species white --substrate 32t --air 17C --humidity 88%
           expect 0 ./casingworks yield --species white --substrate 32t --picked 4600kg,3100kg --area 336m2
           expect 3 ./casingworks yield --species white --substrate 32t --picked 3800kg,2300kg,1100kg
       - name: compost and substrate

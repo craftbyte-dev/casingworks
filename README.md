@@ -19,7 +19,7 @@ go test ./...
 
 | group | commands |
 |---|---|
-| the crop | `species`, `spawn`, `cycle`, `schedule`, `forecast`, `yield` |
+| the crop | `species`, `spawn`, `cycle`, `schedule`, `forecast`, `water`, `yield` |
 | compost and substrate | `compost`, `pasteur`, `casing`, `blocks`, `sterilise` |
 | rooms and air | `room`, `air`, `ventilate`, `cooling`, `humidify`, `log` |
 | picking and the cold store | `grade`, `pickers`, `crew`, `chill`, `shelf` |
