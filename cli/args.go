@@ -3,6 +3,10 @@ package cli
 // Readers of the option values many commands share, so each reports a mistake the same way.
 
 import (
+	"math"
+	"strconv"
+	"strings"
+
 	"github.com/craftbyte-dev/casingworks/air"
 	"github.com/craftbyte-dev/casingworks/species"
 	"github.com/craftbyte-dev/casingworks/units"
@@ -75,4 +79,13 @@ func stageOf(name, stage string) (species.Species, species.Stage, bool, error) {
 		return species.Species{}, species.Stage{}, false, usagef("--stage: %v", err)
 	}
 	return s, st, true, nil
+}
+
+// numberOption reads an option holding a plain number of zero or more, with no unit.
+func numberOption(flag, text string) (float64, error) {
+	v, err := strconv.ParseFloat(strings.TrimSpace(text), 64)
+	if err != nil || !(v >= 0) || math.IsInf(v, 0) {
+		return 0, usagef("--%s: %q is not a number of zero or more", flag, text)
+	}
+	return v, nil
 }

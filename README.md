@@ -23,7 +23,7 @@ go test ./...
 | compost and substrate | `compost`, `pasteur`, `casing`, `blocks`, `sterilise` |
 | rooms and air | `room`, `air`, `ventilate`, `cooling`, `humidify`, `log` |
 | picking and the cold store | `grade`, `pickers`, `crew`, `chill`, `shelf` |
-| disease and hygiene | `disease`, `risk`, `pests`, `cookout`, `dilute` |
+| disease and hygiene | `disease`, `risk`, `pests`, `cookout`, `steam`, `dilute` |
 | the farm record | `new`, `record`, `info`, `lint`, `yields`, `report`, `schema` |
 | help | `explain`, `completion` |
 

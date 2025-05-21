@@ -180,6 +180,7 @@ jobs:
           expect 3 ./casingworks pests --temp 19C --for 5wk
           expect 0 ./casingworks pests examples/room4-cropping.csv --pest sciarid
           expect 0 ./casingworks cookout examples/room4-cookout.csv
+          expect 0 ./casingworks steam --substrate 32t --length 22m --width 6.4m --height 4.6m --outside 5C
           expect 0 ./casingworks dilute
           expect 0 ./casingworks dilute --product hypochlorite --use footbath --make 50L
           expect 3 ./casingworks dilute --product hypochlorite --use watering --ratio 1:500
