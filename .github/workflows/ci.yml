@@ -191,6 +191,9 @@ jobs:
           ./casingworks lint --strict examples/hollow-lane.json
           ./casingworks yields --done --sort efficiency examples/hollow-lane.json
           ./casingworks yields --room 1 --units us examples/hollow-lane.json
+          ./casingworks cost --substrate 32t --picked 9200kg --compost 95 --casing 17m3 --casing-price 38 --wage 14 --energy 2600 --power 0.22 --price 2.6
+          set +e; ./casingworks cost --substrate 32t --species white --compost 95 --wage 14 --price 0.8; code=$?; set -e
+          test "$code" -eq 3
           set +e; ./casingworks lint --strict --on 2025-09-01 examples/hollow-lane.json; code=$?; set -e
           test "$code" -eq 3
       - name: the report
