@@ -20,7 +20,7 @@ go test ./...
 | group | commands |
 |---|---|
 | the crop | `species`, `spawn`, `cycle`, `schedule`, `forecast`, `water`, `yield` |
-| compost and substrate | `compost`, `pasteur`, `casing`, `blocks`, `sterilise` |
+| compost and substrate | `compost`, `pasteur`, `casing`, `blocks`, `sterilise`, `spent` |
 | rooms and air | `room`, `air`, `ventilate`, `cooling`, `humidify`, `log` |
 | picking and the cold store | `grade`, `pickers`, `crew`, `chill`, `shelf` |
 | disease and hygiene | `disease`, `risk`, `pests`, `cookout`, `steam`, `dilute` |

@@ -137,6 +137,8 @@ jobs:
           expect 0 ./casingworks casing --area 336m2 --depth 50mm --lime 20% --delivered 55% --target 80% --bale 6m3
           expect 0 ./casingworks blocks --species shiitake --bags 1200 --wet 2.5kg --supplement 18%
           expect 0 ./casingworks sterilise --target 45min examples/autoclave-run.csv
+          expect 0 ./casingworks spent --record examples/hollow-lane.json --year 2025
+          expect 0 ./casingworks spent --fills 52 --substrate 32t --area 336m2 --units us
       - name: rooms and air
         run: |
           expect() {
