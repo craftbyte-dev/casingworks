@@ -24,7 +24,7 @@ go test ./...
 | rooms and air | `room`, `air`, `ventilate`, `duct`, `cooling`, `humidify`, `log` |
 | picking and the cold store | `grade`, `pickers`, `crew`, `chill`, `shelf` |
 | disease and hygiene | `disease`, `risk`, `pests`, `cookout`, `steam`, `dilute` |
-| the farm record | `new`, `record`, `info`, `lint`, `yields`, `cost`, `report`, `schema` |
+| the farm record | `new`, `record`, `info`, `lint`, `yields`, `compare`, `cost`, `report`, `schema` |
 | help | `explain`, `completion` |
 
 `casingworks help <command>` shows a command's options and an example, and

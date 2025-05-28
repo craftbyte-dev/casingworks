@@ -7,7 +7,6 @@ import (
 
 	"github.com/craftbyte-dev/casingworks/crop"
 	"github.com/craftbyte-dev/casingworks/species"
-	"github.com/craftbyte-dev/casingworks/substrate"
 )
 
 // Density is the compost density the record's fills are taken at, kg a cubic metre.
@@ -43,7 +42,7 @@ func (f Farm) Advise(on time.Time) []Problem {
 		}
 		done := !x.EmptiedOn().IsZero()
 		if done {
-			if eff := x.Picked() / (x.Substrate * substrate.DryShare(sp)); eff < sp.EfficiencyLow {
+			if eff, _ := x.Efficiency(); eff < sp.EfficiencyLow {
 				add(where+".picks_kg", "the crop came to an efficiency of %.0f%%, under the %.0f%% %s usually gives",
 					eff*100, sp.EfficiencyLow*100, sp.Name)
 			}

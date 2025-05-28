@@ -137,3 +137,15 @@ func TestCheckARoomFilledBeforeItWasEmptied(t *testing.T) {
 		t.Errorf("filled the day it was emptied: %v", p)
 	}
 }
+
+func TestFillEfficiency(t *testing.T) {
+	x := farm.Fill{Species: "white", Substrate: 32000, Picks: []float64{4600, 3100, 1500}}
+	if eff, ok := x.Efficiency(); !ok || math.Abs(eff-9200/(32000*0.32)) > 1e-12 {
+		t.Errorf("%v %v", eff, ok)
+	}
+	for _, bad := range []farm.Fill{{Species: "truffle", Substrate: 1}, {Species: "white"}} {
+		if _, ok := bad.Efficiency(); ok {
+			t.Errorf("an efficiency for %+v", bad)
+		}
+	}
+}

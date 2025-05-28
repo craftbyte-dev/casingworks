@@ -20,14 +20,6 @@ func init() {
 	examples["yield"] = `casingworks yield --species white --substrate 32t --picked 4600kg,3100kg --area 336m2`
 }
 
-// dryShare is the dry part of a species' substrate as filled.
-func dryShare(sp species.Species) float64 {
-	if h, ok := substrate.Habits[sp.Key]; ok {
-		return 1 - (h.MoistureLow+h.MoistureHigh)/2
-	}
-	return compostDry
-}
-
 func yieldCommand(e env, args []string) error {
 	fs := flags("yield")
 	name := fs.String("species", "", "the species")
@@ -57,7 +49,7 @@ func yieldCommand(e env, args []string) error {
 	if err != nil {
 		return err
 	}
-	dry := dryShare(sp)
+	dry := substrate.DryShare(sp)
 	if *dryText != "" {
 		if dry, err = share("dry", *dryText); err != nil {
 			return err

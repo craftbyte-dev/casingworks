@@ -151,6 +151,8 @@ jobs:
           expect 0 ./casingworks ventilate --species white --stage cropping --substrate 32t --volume 546m3 --fan 1500m3/h
           expect 0 ./casingworks duct --flow 6000m3/h --length 20m
           expect 3 ./casingworks duct --flow 6000m3/h --length 20m --hole 50mm --jet 8m/s
+          expect 0 ./casingworks compare examples/hollow-lane.json
+          expect 3 ./casingworks compare --behind 3% examples/hollow-lane.json
           expect 0 ./casingworks cooling --species white --stage cropping --substrate 32t --length 22m --width 5.4m --height 4.6m --outside 28C --pickers 6 --equipment 2.2kW
           expect 0 ./casingworks humidify --outside 2C --outside-humidity 80% --room 17C --humidity 88% --fresh 1300m3/h --recirculate 6000m3/h
           expect 3 ./casingworks log --species white --stage cropping examples/room4-cropping.csv

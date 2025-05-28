@@ -24,6 +24,8 @@ import (
 	"time"
 
 	"github.com/craftbyte-dev/casingworks/room"
+	"github.com/craftbyte-dev/casingworks/species"
+	"github.com/craftbyte-dev/casingworks/substrate"
 )
 
 // Room is a room in the record.
@@ -78,6 +80,16 @@ func (f Fill) Picked() float64 {
 		sum += p
 	}
 	return sum
+}
+
+// Efficiency is a fill's crop so far over its dry substrate, and false for a fill whose
+// species is not known or that holds nothing.
+func (f Fill) Efficiency() (float64, bool) {
+	sp, err := species.Find(f.Species)
+	if err != nil || !(f.Substrate > 0) {
+		return 0, false
+	}
+	return f.Picked() / (f.Substrate * substrate.DryShare(sp)), true
 }
 
 // Farm is a farm's record.

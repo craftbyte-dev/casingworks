@@ -47,7 +47,7 @@ func cropOf(given, name, sub string) ([]float64, string, error) {
 	if err != nil {
 		return nil, "", err
 	}
-	kg := expectedCrop(sp, wet)
+	kg := crop.Expected(sp, wet)
 	var out []float64
 	for _, s := range crop.Shares(sp) {
 		out = append(out, kg*s)

@@ -5,7 +5,6 @@ import (
 
 	"github.com/craftbyte-dev/casingworks/crop"
 	"github.com/craftbyte-dev/casingworks/species"
-	"github.com/craftbyte-dev/casingworks/substrate"
 	"github.com/craftbyte-dev/casingworks/svg"
 	"github.com/craftbyte-dev/casingworks/units"
 )
@@ -18,18 +17,6 @@ func init() {
 		run: scheduleCommand,
 	})
 	examples["schedule"] = `casingworks schedule --species white --rooms 6 --start 2025-04-01 --from "case run" --substrate 32t --weeks 16`
-}
-
-// CompostDry is the dry share of compost as filled.
-const compostDry = 0.32
-
-// expectedCrop is a fill's crop, kg: the species' middle efficiency over its dry matter.
-func expectedCrop(sp species.Species, wet float64) float64 {
-	dry := compostDry
-	if h, ok := substrate.Habits[sp.Key]; ok {
-		dry = 1 - (h.MoistureLow+h.MoistureHigh)/2
-	}
-	return wet * dry * (sp.EfficiencyLow + sp.EfficiencyHigh) / 2
 }
 
 func scheduleCommand(e env, args []string) error {
@@ -84,7 +71,7 @@ func scheduleCommand(e env, args []string) error {
 		if err != nil {
 			return err
 		}
-		perFill = expectedCrop(sp, wet)
+		perFill = crop.Expected(sp, wet)
 		if *yield != "" {
 			y, err := units.Per(*yield, units.Mass, units.Mass)
 			if err != nil || !(y > 0) || y >= 2 {

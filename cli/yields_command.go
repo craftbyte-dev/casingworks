@@ -50,8 +50,8 @@ func cropLines(rec farm.Farm, room, name string, done bool) ([]cropLine, error) 
 		if err != nil || room != "" && x.Room != room || want.Key != "" && sp.Key != want.Key || done && x.Emptied == "" {
 			continue
 		}
-		c := cropLine{fill: x, sp: sp, efficiency: x.Picked() / (x.Substrate * substrate.DryShare(sp)),
-			perTonne: x.Picked() / x.Substrate * 1000, perM2: math.NaN()}
+		eff, _ := x.Efficiency()
+		c := cropLine{fill: x, sp: sp, efficiency: eff, perTonne: x.Picked() / x.Substrate * 1000, perM2: math.NaN()}
 		if r, ok := rec.Room(x.Room); ok {
 			if a := r.Shelves().BedArea(); a > 0 {
 				c.perM2 = x.Picked() / a

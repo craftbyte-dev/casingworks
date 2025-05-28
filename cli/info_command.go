@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/craftbyte-dev/casingworks/farm"
-	"github.com/craftbyte-dev/casingworks/species"
 	"github.com/craftbyte-dev/casingworks/units"
 )
 
@@ -44,15 +43,6 @@ func lastDay(rec farm.Farm) time.Time {
 		}
 	}
 	return last
-}
-
-// efficiency is a fill's crop over its dry substrate, NaN for a species not known.
-func efficiency(x farm.Fill) (float64, bool) {
-	sp, err := species.Find(x.Species)
-	if err != nil || !(x.Substrate > 0) {
-		return 0, false
-	}
-	return x.Picked() / (x.Substrate * dryShare(sp)), true
 }
 
 func infoCommand(e env, args []string) error {
@@ -125,7 +115,7 @@ func roomSummaries(rec farm.Farm, on time.Time) ([]roomSummary, float64) {
 			s.fills++
 			s.picked += x.Picked()
 			if !x.EmptiedOn().IsZero() {
-				if eff, ok := efficiency(x); ok {
+				if eff, ok := x.Efficiency(); ok {
 					s.effSum += eff
 					s.effN++
 				}

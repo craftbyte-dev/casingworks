@@ -57,7 +57,7 @@ func forecastCommand(e env, args []string) error {
 	if err != nil {
 		return err
 	}
-	total := expectedCrop(sp, wet)
+	total := crop.Expected(sp, wet)
 	if *yield != "" {
 		y, err := units.Per(*yield, units.Mass, units.Mass)
 		if err != nil || !(y > 0) || y >= 2 {
