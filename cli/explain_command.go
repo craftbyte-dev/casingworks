@@ -46,6 +46,11 @@ var glossary = []term{
 	{"dew point", "the temperature below which the air's water condenses; a cap colder than it wets", []string{"air"}},
 	{"wet bulb", "the reading of a thermometer kept wet in moving air; with the dry bulb it gives the humidity", []string{"air"}},
 	{"ppm", "parts per million: milligrams a litre of a disinfectant, or of carbon dioxide in the air", []string{"dilute", "ventilate"}},
+	{"turnaround", "the days a room stands empty between emptying one crop and filling the next, for the cook-out, the wash and the refill", []string{"board", "lint"}},
+	{"occupancy", "the share of the days a room holds a crop; the rooms are what a farm pays for, so it wants them full", []string{"board"}},
+	{"spent substrate", "the compost or blocks left when a crop is done, sold on to gardeners and growers as a soil conditioner", []string{"spent"}},
+	{"watering", "wetting the casing between flushes to make up the water the mushrooms took and the air dried off", []string{"water"}},
+	{"duct", "the perforated sleeve along a room that blows the cooled air out evenly over the beds", []string{"duct"}},
 }
 
 // fold makes a term comparable: lower case, hyphens and spaces alike.

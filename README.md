@@ -92,6 +92,21 @@ Hollow Lane: 6 rooms and 18 fills, 117.3 t picked.
 Efficiency is over the crops emptied; now is as of 2025-05-19.
 ```
 
+How full each room has been kept since March, and how long it stood between crops:
+
+```
+$ casingworks board --from 2025-03-01 examples/hollow-lane.json
+  room  crops  days full  days empty  occupied  longest turnaround
+  1     2      75         4           94.9%     4 days
+  2     2      73         6           92.4%     4 days
+  3     3      71         8           89.9%     4 days
+  4     3      71         8           89.9%     4 days
+  5     3      71         8           89.9%     4 days
+  6     2      71         8           89.9%     4 days
+
+From 2025-03-01 to 2025-05-19 the rooms held a crop 91.1% of the time.
+```
+
 ## Output and exit codes
 
 Results come as a lined-up table with notes under it. `--csv` writes the table alone,
@@ -106,7 +121,7 @@ file cannot be read.
 
 The record is a JSON file of rooms and fills that the farm keeps as it goes. `new` starts
 one, `record` adds fills, flushes and emptied rooms to it, `lint` checks it, and `info`,
-`yields` and `report` read it. `schema` writes its JSON Schema for an editor to check the
+`yields`, `compare`, `board` and `report` read it. `schema` writes its JSON Schema for an editor to check the
 file as it is typed. The example in `examples/hollow-lane.json` is a six room farm on a
 weekly fill.
 
