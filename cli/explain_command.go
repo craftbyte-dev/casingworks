@@ -25,6 +25,7 @@ var glossary = []term{
 	{"phase two", "the tunnel stage: the compost is pasteurised at 57 to 60 C and then held at 45 to 50 C while microbes turn the ammonia into protein the mushroom can eat", []string{"pasteur"}},
 	{"phase three", "compost spawned and run through in the tunnel, delivered to the farm already white with mycelium", []string{"spawn", "cycle"}},
 	{"spawn", "grain carrying the mushroom's mycelium, mixed through the compost at a rate by weight", []string{"spawn"}},
+	{"supplement", "a protein meal mixed into compost at spawning or casing, or into a block's sawdust, to give the mushroom more to eat", []string{"supplement", "blocks"}},
 	{"spawn run", "the two to three weeks the mycelium takes to grow through the compost, kept warm and with carbon dioxide high", []string{"spawn", "cycle"}},
 	{"casing", "the layer of wet peat and lime laid over the run compost; mushrooms will not form without it", []string{"casing"}},
 	{"case run", "the week or so the mycelium takes to grow up into the casing", []string{"cycle"}},

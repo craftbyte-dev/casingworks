@@ -151,6 +151,8 @@ jobs:
           expect 0 ./casingworks ventilate --species white --stage cropping --substrate 32t --volume 546m3 --fan 1500m3/h
           expect 0 ./casingworks duct --flow 6000m3/h --length 20m
           expect 3 ./casingworks duct --flow 6000m3/h --length 20m --hole 50mm --jet 8m/s
+          expect 0 ./casingworks supplement --compost 32t --meal treated-soy --at spawning --rate 1% --price 0.9 --sell 2.4
+          expect 3 ./casingworks supplement --compost 32t --meal soy --rate 1.2%
           expect 0 ./casingworks compare examples/hollow-lane.json
           expect 3 ./casingworks compare --behind 3% examples/hollow-lane.json
           expect 0 ./casingworks board --from 2025-03-01 --svg board.svg examples/hollow-lane.json
