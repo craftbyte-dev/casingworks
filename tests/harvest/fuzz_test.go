@@ -37,3 +37,40 @@ func FuzzRead(f *testing.F) {
 		}
 	})
 }
+
+// FuzzFill fills any order book that reads from a small pick sheet, and holds the book to
+// its balance: every kilogram picked is sent, thrown out or still kept, and every one
+// ordered is sent or short.
+func FuzzFill(f *testing.F) {
+	f.Add("date,customer,grade,kg\n2025-04-17,A,closed cup,100\n2025-04-18,B,flat,20\n", 1, true)
+	f.Add("date,customer,grade,kg\n2025-04-21,A,button,5000\n\n2025-04-16,A,open cup,1\n", 0, false)
+	sheet := "date,room,flush,picker,grade,kg\n2025-04-17,4,1,A,closed cup,300\n2025-04-17,4,1,A,flat,40\n" +
+		"2025-04-18,4,1,A,button,80\n2025-04-19,4,1,A,open cup,120\n"
+	picks, err := harvest.Read(strings.NewReader(sheet))
+	if err != nil {
+		f.Fatal(err)
+	}
+	f.Fuzz(func(t *testing.T, text string, keep int, upgrade bool) {
+		orders, err := harvest.ReadOrders(strings.NewReader(text))
+		if err != nil {
+			return
+		}
+		book, err := harvest.Fill(picks, orders, []string{"closed cup", "button", "open cup", "flat"}, keep, upgrade)
+		if err != nil {
+			return
+		}
+		var picked, sent, wasted, ordered, short float64
+		for _, d := range book.Days {
+			picked, sent, wasted, ordered, short = picked+d.Picked, sent+d.Sent, wasted+d.Wasted, ordered+d.Ordered, short+d.Short
+		}
+		held := book.Days[len(book.Days)-1].Held
+		if math.Abs(picked-sent-wasted-held) > 1e-6*(1+picked) || math.Abs(ordered-sent-short) > 1e-6*(1+ordered) {
+			t.Fatalf("picked %v sent %v wasted %v held %v ordered %v short %v", picked, sent, wasted, held, ordered, short)
+		}
+		for _, o := range book.Orders {
+			if o.Kg < -1e-9 || o.Short() < -1e-6 || o.Upgraded > o.Kg+1e-9 || (!upgrade && o.Upgraded != 0) {
+				t.Fatalf("an order out of its rules: %+v", o)
+			}
+		}
+	})
+}

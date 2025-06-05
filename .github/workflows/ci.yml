@@ -89,6 +89,8 @@ jobs:
         run: go test ./tests/units -run '^$' -fuzz '^FuzzParse$' -fuzztime 30s
       - name: pick sheets
         run: go test ./tests/harvest -run '^$' -fuzz '^FuzzRead$' -fuzztime 30s
+      - name: order books
+        run: go test ./tests/harvest -run '^$' -fuzz '^FuzzFill$' -fuzztime 30s
       - name: room logs
         run: go test ./tests/sensorlog -run '^$' -fuzz '^FuzzRead$' -fuzztime 30s
       - name: farm records
@@ -153,6 +155,8 @@ jobs:
           expect 3 ./casingworks duct --flow 6000m3/h --length 20m --hole 50mm --jet 8m/s
           expect 0 ./casingworks supplement --compost 32t --meal treated-soy --at spawning --rate 1% --price 0.9 --sell 2.4
           expect 3 ./casingworks supplement --compost 32t --meal soy --rate 1.2%
+          expect 3 ./casingworks orders examples/room4-picks.csv examples/room4-orders.csv --upgrade --by customer
+          expect 0 ./casingworks orders examples/room4-picks.csv examples/room4-orders.csv --short 25%
           expect 0 ./casingworks compare examples/hollow-lane.json
           expect 3 ./casingworks compare --behind 3% examples/hollow-lane.json
           expect 0 ./casingworks board --from 2025-03-01 --svg board.svg examples/hollow-lane.json

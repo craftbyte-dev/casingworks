@@ -94,21 +94,23 @@ func TestTheExampleSheet(t *testing.T) {
 func TestReadRefusesWithTheLine(t *testing.T) {
 	head := "date,room,flush,picker,grade,kg,hours\n"
 	cases := map[string]string{
-		"":                                              "empty",
-		"date,room,flush,picker,grade\n":                "no kg column",
-		"date,room,picker,grade,kg\n":                   "no flush column",
-		head:                                            "no picks",
-		head + "17/04/2025,4,1,A,x,1,1\n":               "line 2",
-		head + "2025-04-17,4,one,A,x,1,1\n":             "not a flush",
-		head + "2025-04-17,4,11,A,x,1,1\n":              "not a flush",
-		head + "2025-04-17,4,1,,x,1,1\n":                "must be given",
-		head + "2025-04-17,4,1,A,x,heavy,1\n":           "not a weight",
-		head + "2025-04-17,4,1,A,x,-3,1\n":              "not a weight",
-		head + "2025-04-17,4,1,A,x,3,30\n":              "hours of a day",
-		head + "2025-04-17,4,1,A,x,3,x\n":               "hours of a day",
-		head + "\"2025-04-17,4,1,A,x,3,1\n":             "line",
-		"\"date\n":                                      "heading",
-		"date,room,flush,picker,grade,kg\n2025-04-17\n": "not a flush",
+		"":                                "empty",
+		"date,room,flush,picker,grade\n":  "no kg column",
+		"date,room,picker,grade,kg\n":     "no flush column",
+		head:                              "no picks",
+		head + "17/04/2025,4,1,A,x,1,1\n": "line 2",
+		// The blank lines are lines of the file all the same.
+		head + "2025-04-17,4,1,A,x,1,1\n\n\n17/04/2025,4,1,A,x,1,1\n": "line 5:",
+		head + "2025-04-17,4,one,A,x,1,1\n":                           "not a flush",
+		head + "2025-04-17,4,11,A,x,1,1\n":                            "not a flush",
+		head + "2025-04-17,4,1,,x,1,1\n":                              "must be given",
+		head + "2025-04-17,4,1,A,x,heavy,1\n":                         "not a weight",
+		head + "2025-04-17,4,1,A,x,-3,1\n":                            "not a weight",
+		head + "2025-04-17,4,1,A,x,3,30\n":                            "hours of a day",
+		head + "2025-04-17,4,1,A,x,3,x\n":                             "hours of a day",
+		head + "\"2025-04-17,4,1,A,x,3,1\n":                           "line",
+		"\"date\n":                                                    "heading",
+		"date,room,flush,picker,grade,kg\n2025-04-17\n":               "not a flush",
 	}
 	for text, want := range cases {
 		_, err := harvest.Read(strings.NewReader(text))

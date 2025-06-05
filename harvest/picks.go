@@ -71,16 +71,17 @@ func Read(r io.Reader) ([]Pick, error) {
 	}
 	hoursAt, haveHours := at["hours"]
 	var out []Pick
-	line := 1
 	for {
 		rec, err := cr.Read()
-		line++
 		if err == io.EOF {
 			break
 		}
 		if err != nil {
-			return nil, fmt.Errorf("line %d: %w", line, err)
+			// A parse error carries its own line.
+			return nil, err
 		}
+		// The reader skips blank lines, so the line is asked of it rather than counted.
+		line, _ := cr.FieldPos(0)
 		if blank(rec) {
 			continue
 		}

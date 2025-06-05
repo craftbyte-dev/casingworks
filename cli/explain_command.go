@@ -37,6 +37,7 @@ var glossary = []term{
 	{"closed cup", "a white button picked before the veil under the cap has started to tear; the top grade", []string{"grade"}},
 	{"open cup", "a mushroom picked after the veil has torn, showing the gills; sold for less", []string{"grade"}},
 	{"flat", "a mushroom picked fully open, the cap flat or turned up; the lowest grade", []string{"grade"}},
+	{"upgrading", "sending a better grade than the one ordered when the ordered grade runs short; the customer is kept and the farm gives the difference away", []string{"orders"}},
 	{"half cooling time", "the time picked mushrooms take to come halfway from their picked temperature to the air on them", []string{"chill"}},
 	{"shelf life", "the days a crop keeps before it browns, opens or softens; it is used up faster the warmer the crop is held", []string{"shelf"}},
 	{"cook-out", "steaming a spent room to 70 C before it is emptied, killing every pest and disease in it", []string{"cookout"}},
