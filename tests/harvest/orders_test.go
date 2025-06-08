@@ -163,3 +163,33 @@ func TestFillRefusals(t *testing.T) {
 		t.Errorf("%+v %v", book, err)
 	}
 }
+
+func TestSentTracesAPickToItsOrders(t *testing.T) {
+	other := pick("2025-04-17", "closed cup", 30)
+	other.Room = "5"
+	picks := []harvest.Pick{pick("2025-04-17", "closed cup", 50), other, pick("2025-04-18", "closed cup", 40),
+		pick("2025-04-18", "button", 10)}
+	orders := []harvest.Order{order("2025-04-17", "A", "closed cup", 60, 2), order("2025-04-18", "B", "button", 30, 4),
+		order("2025-04-18", "A", "closed cup", 25, 3)}
+	book, err := harvest.Fill(picks, orders, grades, 1, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A takes room 4's 50 then 10 of room 5's 30 on the 17th; on the 18th A takes room 5's
+	// last 20 and 5 of the 18th's, and B takes the 10 of button and 20 more closed cup.
+	a := book.Orders[0]
+	if len(a.From) != 2 || a.From[0].Room != "4" || a.From[0].Kg != 50 || a.From[1].Room != "5" || a.From[1].Kg != 10 {
+		t.Errorf("A on the 17th %+v", a.From)
+	}
+	sent := book.Sent("4", date("2025-04-18"))
+	if len(sent) != 2 || sent[0].Customer != "A" || sent[0].Kg != 5 || sent[1].Customer != "B" || sent[1].Kg != 30 ||
+		sent[1].Upgraded != 20 || sent[0].Upgraded != 0 {
+		t.Errorf("sent %+v", sent)
+	}
+	if s := book.Sent("5", date("2025-04-17")); len(s) != 2 || s[0].Kg != 10 || s[1].Kg != 20 || !s[1].Day.Equal(date("2025-04-18")) {
+		t.Errorf("room 5 %+v", s)
+	}
+	if s := book.Sent("6", date("2025-04-17")); len(s) != 0 {
+		t.Errorf("room 6 %+v", s)
+	}
+}

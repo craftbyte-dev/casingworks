@@ -115,7 +115,7 @@ var groups = []struct {
 	{"the crop", []string{"species", "spawn", "cycle", "schedule", "forecast", "water", "yield"}},
 	{"compost and substrate", []string{"compost", "supplement", "pasteur", "casing", "blocks", "sterilise", "spent"}},
 	{"rooms and air", []string{"room", "air", "ventilate", "duct", "cooling", "humidify", "log"}},
-	{"picking and the cold store", []string{"grade", "pickers", "crew", "chill", "shelf", "orders"}},
+	{"picking and the cold store", []string{"grade", "pickers", "crew", "chill", "shelf", "orders", "trace"}},
 	{"disease and hygiene", []string{"disease", "risk", "pests", "cookout", "steam", "dilute"}},
 	{"the farm record", []string{"new", "record", "info", "lint", "yields", "compare", "board", "cost", "report", "schema"}},
 	{"help", []string{"explain", "completion"}},

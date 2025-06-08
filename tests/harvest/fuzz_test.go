@@ -71,6 +71,16 @@ func FuzzFill(f *testing.F) {
 			if o.Kg < -1e-9 || o.Short() < -1e-6 || o.Upgraded > o.Kg+1e-9 || (!upgrade && o.Upgraded != 0) {
 				t.Fatalf("an order out of its rules: %+v", o)
 			}
+			from := 0.0
+			for _, s := range o.From {
+				if !(s.Kg > 1e-9) || s.Room != "4" || (!upgrade && s.Grade != o.Grade) {
+					t.Fatalf("a source out of its rules: %+v of %+v", s, o)
+				}
+				from += s.Kg
+			}
+			if math.Abs(from-o.Kg) > 1e-6*(1+o.Kg) {
+				t.Fatalf("the sources sum to %v of %v", from, o.Kg)
+			}
 		}
 	})
 }

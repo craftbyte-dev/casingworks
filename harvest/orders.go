@@ -88,11 +88,21 @@ func ReadOrders(r io.Reader) ([]Order, error) {
 	return out, nil
 }
 
+// Source is a part of an order that came from one room's pick of one grade on one day.
+type Source struct {
+	Day   time.Time
+	Room  string
+	Grade string
+	Kg    float64
+}
+
 // Filled is what an order got.
 type Filled struct {
 	Order
 	// Kg is what it got in all, and Upgraded the part of that from a better grade.
 	Kg, Upgraded float64
+	// From are the picks it came from, oldest first, for tracing a lot to its customers.
+	From []Source
 }
 
 // Short is what the order went without.
@@ -115,9 +125,9 @@ type Book struct {
 }
 
 type lot struct {
-	day   time.Time
-	grade string
-	kg    float64
+	day         time.Time
+	room, grade string
+	kg          float64
 }
 
 // MaxDays is the longest stretch an order book and its picks may run over.
@@ -152,7 +162,7 @@ func Fill(picks []Pick, orders []Order, grades []string, keep int, upgrade bool)
 	picked := map[time.Time][]lot{}
 	for _, p := range picks {
 		seen(p.Day)
-		picked[p.Day] = append(picked[p.Day], lot{p.Day, p.Grade, p.Kg})
+		picked[p.Day] = append(picked[p.Day], lot{p.Day, p.Room, p.Grade, p.Kg})
 	}
 	book := Book{Orders: make([]Filled, len(orders))}
 	due := map[time.Time][]int{}
@@ -183,10 +193,10 @@ func Fill(picks []Pick, orders []Order, grades []string, keep int, upgrade bool)
 		for _, i := range today {
 			f := &book.Orders[i]
 			d.Ordered += f.Order.Kg
-			f.Kg = take(stock, f.Grade, f.Order.Kg)
+			f.Kg = f.take(stock, f.Grade, f.Order.Kg)
 			if r, ok := rank[f.Grade]; upgrade && ok {
 				for better := r - 1; better >= 0 && f.Short() > 1e-9; better-- {
-					got := take(stock, byRank[better], f.Short())
+					got := f.take(stock, byRank[better], f.Short())
 					f.Kg += got
 					f.Upgraded += got
 				}
@@ -214,11 +224,12 @@ func Fill(picks []Pick, orders []Order, grades []string, keep int, upgrade bool)
 	return book, nil
 }
 
-// take takes up to kg of a grade from the stock, oldest first, and says how much it got.
-func take(stock []lot, grade string, kg float64) float64 {
+// take takes up to kg of a grade from the stock for the order, oldest first, and says how
+// much it got.
+func (f *Filled) take(stock []lot, grade string, kg float64) float64 {
 	got := 0.0
 	for i := range stock {
-		if stock[i].grade != grade || kg-got <= 1e-9 {
+		if stock[i].grade != grade || stock[i].kg <= 1e-9 || kg-got <= 1e-9 {
 			continue
 		}
 		n := stock[i].kg
@@ -227,6 +238,35 @@ func take(stock []lot, grade string, kg float64) float64 {
 		}
 		stock[i].kg -= n
 		got += n
+		f.From = append(f.From, Source{Day: stock[i].day, Room: stock[i].room, Grade: grade, Kg: n})
 	}
 	return got
+}
+
+// Sent is where one room's pick of one day went: each order that took some of it and how
+// much it took.
+func (b Book) Sent(room string, day time.Time) []Filled {
+	var out []Filled
+	for _, f := range b.Orders {
+		part := Filled{Order: f.Order}
+		for _, s := range f.From {
+			if s.Room == room && s.Day.Equal(day) {
+				part.Kg += s.Kg
+				part.From = append(part.From, s)
+				if s.Grade != f.Grade {
+					part.Upgraded += s.Kg
+				}
+			}
+		}
+		if len(part.From) > 0 {
+			out = append(out, part)
+		}
+	}
+	sort.SliceStable(out, func(i, j int) bool {
+		if !out[i].Day.Equal(out[j].Day) {
+			return out[i].Day.Before(out[j].Day)
+		}
+		return out[i].Line < out[j].Line
+	})
+	return out
 }

@@ -3,6 +3,9 @@ package farm
 import (
 	"sort"
 	"time"
+
+	"github.com/craftbyte-dev/casingworks/crop"
+	"github.com/craftbyte-dev/casingworks/species"
 )
 
 // Gap is a stretch a room stood empty between two of its crops.
@@ -108,4 +111,33 @@ func (f Farm) First() time.Time {
 
 func days(from, to time.Time) int {
 	return int(to.Sub(from).Hours()/24 + 0.5)
+}
+
+// Holding is the fill a room held on a day, and false where the record has none: the day
+// is on or after its filling and before its emptying, or it is not yet emptied.
+func (f Farm) Holding(room string, on time.Time) (Fill, bool) {
+	for _, x := range f.FillsOf(room) {
+		filled, emptied := x.FilledOn(), x.EmptiedOn()
+		if filled.IsZero() || on.Before(filled) {
+			continue
+		}
+		if emptied.IsZero() || on.Before(emptied) {
+			return x, true
+		}
+	}
+	return Fill{}, false
+}
+
+// FirstPick is the soonest a fill can be picked: its species' first flush at the quickest
+// pace from the day it was filled. False for a fill whose species or day is not known.
+func (x Fill) FirstPick() (time.Time, bool) {
+	sp, err := species.Find(x.Species)
+	if err != nil || x.FilledOn().IsZero() {
+		return time.Time{}, false
+	}
+	c, err := crop.Plan(sp, "", x.FilledOn(), crop.Quick)
+	if err != nil || len(c.Flushes()) == 0 {
+		return time.Time{}, false
+	}
+	return c.Flushes()[0].Start, true
 }

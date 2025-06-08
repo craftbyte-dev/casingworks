@@ -157,6 +157,8 @@ jobs:
           expect 3 ./casingworks supplement --compost 32t --meal soy --rate 1.2%
           expect 3 ./casingworks orders examples/room4-picks.csv examples/room4-orders.csv --upgrade --by customer
           expect 0 ./casingworks orders examples/room4-picks.csv examples/room4-orders.csv --short 25%
+          expect 0 ./casingworks trace examples/room4-picks.csv examples/room4-orders.csv --room 4 --day 2025-04-18 --record examples/hollow-lane.json
+          expect 3 ./casingworks trace examples/room4-picks.csv examples/room4-orders.csv --customer Wholesale --day 2025-05-06 --record examples/hollow-lane.json
           expect 0 ./casingworks compare examples/hollow-lane.json
           expect 3 ./casingworks compare --behind 3% examples/hollow-lane.json
           expect 0 ./casingworks board --from 2025-03-01 --svg board.svg examples/hollow-lane.json
