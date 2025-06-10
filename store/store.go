@@ -37,20 +37,22 @@ type Produce struct {
 	Life float64
 	// Freezes is the highest temperature at which the crop starts to freeze, °C.
 	Freezes float64
+	// Moisture is its water over its fresh weight as picked.
+	Moisture float64
 }
 
 // Crops holds each species' produce, by species key.
 var Crops = map[string]Produce{
-	"white":     {Respiration: 28, Q10: 2.7, Life: 7, Freezes: -0.9},
-	"brown":     {Respiration: 26, Q10: 2.7, Life: 8, Freezes: -0.9},
-	"oyster":    {Respiration: 40, Q10: 2.6, Life: 6, Freezes: -0.8},
-	"king":      {Respiration: 20, Q10: 2.5, Life: 14, Freezes: -1.0},
-	"shiitake":  {Respiration: 22, Q10: 2.6, Life: 12, Freezes: -1.0},
-	"lionsmane": {Respiration: 35, Q10: 2.6, Life: 6, Freezes: -0.8},
-	"enoki":     {Respiration: 18, Q10: 2.4, Life: 14, Freezes: -1.0},
-	"nameko":    {Respiration: 25, Q10: 2.5, Life: 8, Freezes: -0.9},
-	"maitake":   {Respiration: 30, Q10: 2.6, Life: 7, Freezes: -0.9},
-	"pioppino":  {Respiration: 26, Q10: 2.5, Life: 9, Freezes: -0.9},
+	"white":     {Respiration: 28, Q10: 2.7, Life: 7, Freezes: -0.9, Moisture: 0.92},
+	"brown":     {Respiration: 26, Q10: 2.7, Life: 8, Freezes: -0.9, Moisture: 0.91},
+	"oyster":    {Respiration: 40, Q10: 2.6, Life: 6, Freezes: -0.8, Moisture: 0.9},
+	"king":      {Respiration: 20, Q10: 2.5, Life: 14, Freezes: -1.0, Moisture: 0.88},
+	"shiitake":  {Respiration: 22, Q10: 2.6, Life: 12, Freezes: -1.0, Moisture: 0.88},
+	"lionsmane": {Respiration: 35, Q10: 2.6, Life: 6, Freezes: -0.8, Moisture: 0.9},
+	"enoki":     {Respiration: 18, Q10: 2.4, Life: 14, Freezes: -1.0, Moisture: 0.89},
+	"nameko":    {Respiration: 25, Q10: 2.5, Life: 8, Freezes: -0.9, Moisture: 0.92},
+	"maitake":   {Respiration: 30, Q10: 2.6, Life: 7, Freezes: -0.9, Moisture: 0.9},
+	"pioppino":  {Respiration: 26, Q10: 2.5, Life: 9, Freezes: -0.9, Moisture: 0.9},
 }
 
 // RespirationAt is the carbon dioxide a kilogram gives off an hour at a temperature, mg.
