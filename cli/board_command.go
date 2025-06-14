@@ -75,23 +75,7 @@ func boardCommand(e env, args []string) error {
 			return err
 		}
 	}
-	limit := int(idle/24 + 0.5)
-	findings := []string{}
-	full, all := 0, 0
-	for _, u := range uses {
-		full += u.Full
-		all += u.Full + u.Empty
-		for _, g := range u.Gaps {
-			if g.Days() > limit {
-				findings = append(findings, fmt.Sprintf("room %s stood empty %s from %s", u.Room, plural(g.Days(), "day"),
-					g.From.Format(dateLayout)))
-			}
-		}
-	}
-	share := 0.0
-	if all > 0 {
-		share = float64(full) / float64(all)
-	}
+	findings, share := boardFindings(uses, idle)
 	if *out.json {
 		rooms := make([]map[string]any, len(uses))
 		for i, u := range uses {
@@ -107,20 +91,7 @@ func boardCommand(e env, args []string) error {
 			return err
 		}
 	} else {
-		sh := sheet{head: []string{"room", "crops", "days full", "days empty", "occupied", "longest turnaround"}}
-		for _, u := range uses {
-			longest := ""
-			if g, ok := u.Longest(); ok {
-				longest = plural(g.Days(), "day")
-			}
-			sh.row(u.Room, number(float64(u.Crops), 0), number(float64(u.Full), 0), number(float64(u.Empty), 0),
-				percent(u.Occupied(), 1), longest)
-		}
-		sh.note("From %s to %s the rooms held a crop %s of the time.", from.Format(dateLayout), to.Format(dateLayout),
-			percent(share, 1))
-		for _, f := range findings {
-			sh.note("Check: %s.", f)
-		}
+		sh := boardSheet(uses, from, to, share, findings)
 		if err := out.write(e, sh); err != nil {
 			return err
 		}
@@ -129,6 +100,47 @@ func boardCommand(e env, args []string) error {
 		return errFindings
 	}
 	return nil
+}
+
+// boardFindings finds each turnaround longer than idle hours, and the share of the days
+// the rooms held a crop.
+func boardFindings(uses []farm.Use, idle float64) ([]string, float64) {
+	limit := int(idle/24 + 0.5)
+	findings := []string{}
+	full, all := 0, 0
+	for _, u := range uses {
+		full += u.Full
+		all += u.Full + u.Empty
+		for _, g := range u.Gaps {
+			if g.Days() > limit {
+				findings = append(findings, fmt.Sprintf("room %s stood empty %s from %s", u.Room, plural(g.Days(), "day"),
+					g.From.Format(dateLayout)))
+			}
+		}
+	}
+	if all == 0 {
+		return findings, 0
+	}
+	return findings, float64(full) / float64(all)
+}
+
+// boardSheet is the table board writes.
+func boardSheet(uses []farm.Use, from, to time.Time, share float64, findings []string) sheet {
+	sh := sheet{head: []string{"room", "crops", "days full", "days empty", "occupied", "longest turnaround"}}
+	for _, u := range uses {
+		longest := ""
+		if g, ok := u.Longest(); ok {
+			longest = plural(g.Days(), "day")
+		}
+		sh.row(u.Room, number(float64(u.Crops), 0), number(float64(u.Full), 0), number(float64(u.Empty), 0),
+			percent(u.Occupied(), 1), longest)
+	}
+	sh.note("From %s to %s the rooms held a crop %s of the time.", from.Format(dateLayout), to.Format(dateLayout),
+		percent(share, 1))
+	for _, f := range findings {
+		sh.note("Check: %s.", f)
+	}
+	return sh
 }
 
 // boardChart draws each room's crops as bars coloured by species, a crop still in running

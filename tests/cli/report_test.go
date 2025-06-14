@@ -60,3 +60,34 @@ func TestReportRefusals(t *testing.T) {
 	code(t, run("report", hollowLane, "--out", filepath.Join(t.TempDir(), "no", "such", "dir.md")), cli.Failed)
 	code(t, run("report", "missing.json"), cli.Failed)
 }
+
+func TestReportComparesTheRoomsAndTheirUse(t *testing.T) {
+	r := run("report", hollowLane)
+	code(t, r, cli.OK)
+	contains(t, r, "## Rooms compared", "| 2 | 2 | 92.3% | +4.5 | 23616 kg |", "The farm averages 87.9% over 12 crops emptied.",
+		"## Room use", "| 6 | 2 | 90 | 43 | 67.7% | 4 days |",
+		"From 2025-01-06 to 2025-05-19 the rooms held a crop 80.8% of the time.")
+	// The sections come in order, the findings last.
+	at := func(s string) int { return strings.Index(r.out, s) }
+	if !(at("## Crops emptied") < at("## Rooms compared") && at("## Rooms compared") < at("## Room use") &&
+		at("## Room use") < at("## Findings")) {
+		t.Errorf("out of order:\n%s", r.out)
+	}
+	// Room 4 is 3.9 points behind, inside the five the report allows.
+	lacks(t, r, "points behind")
+}
+
+func TestReportOnAYoungRecord(t *testing.T) {
+	rec := lintRecord(t, `{"room": "1", "species": "white", "filled": "2025-01-06", "substrate_kg": 32000, "emptied": "2025-02-20"},
+		{"room": "1", "species": "white", "filled": "2025-03-10", "substrate_kg": 32000}`)
+	r := run("report", "--on", "2025-04-01", rec)
+	code(t, r, cli.OK)
+	contains(t, r, "| 1 | 2 | 67 | 18 | 78.8% | 18 days |", "Check: room 1 stood empty 18 days from 2025-02-20.")
+	r = run("report", "--on", "2025-01-01", rec)
+	code(t, r, cli.OK)
+	contains(t, r, "No room has been filled before the day of the report.")
+	rec = lintRecord(t, `{"room": "1", "species": "white", "filled": "2025-01-06", "substrate_kg": 32000}`)
+	r = run("report", "--on", "2025-02-01", rec)
+	code(t, r, cli.OK)
+	contains(t, r, "No crop has been emptied to compare the rooms by.", "| 1 | 1 | 26 | 0 | 100.0% |  |")
+}

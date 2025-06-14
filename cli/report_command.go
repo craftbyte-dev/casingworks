@@ -24,6 +24,13 @@ func markdown(b *bytes.Buffer, sh sheet) error {
 	return o.write(env{stdout: b}, sh)
 }
 
+// The report holds the rooms to compare's and board's own defaults: five points behind the
+// farm, and ten days between crops.
+const (
+	reportBehind = 0.05
+	reportIdle   = 10 * 24.0
+)
+
 func reportCommand(e env, args []string) error {
 	fs := flags("report")
 	onText := fs.String("on", "", "the day the report is written as of; the last day the record mentions if not given")
@@ -74,6 +81,24 @@ func reportCommand(e env, args []string) error {
 		if err := markdown(&b, yieldsSheet(lines, sys, true, true)); err != nil {
 			return err
 		}
+	}
+	b.WriteString("\n## Rooms compared\n\n")
+	if c, ok := compareRooms(rec, reportBehind); ok {
+		if err := markdown(&b, compareSheet(c, sys)); err != nil {
+			return err
+		}
+	} else {
+		b.WriteString("No crop has been emptied to compare the rooms by.\n")
+	}
+	b.WriteString("\n## Room use\n\n")
+	if first := rec.First(); !first.IsZero() && on.After(first) {
+		uses := rec.Usage(first, on)
+		findings, share := boardFindings(uses, reportIdle)
+		if err := markdown(&b, boardSheet(uses, first, on, share, findings)); err != nil {
+			return err
+		}
+	} else {
+		b.WriteString("No room has been filled before the day of the report.\n")
 	}
 	b.WriteString("\n## Findings\n\n")
 	if len(problems)+len(warnings) == 0 {
