@@ -109,9 +109,9 @@ func TestSplitArgs(t *testing.T) {
 }
 
 func TestTheReleaseIsTheOneTagged(t *testing.T) {
-	// The second release: water, steam, ducts, costs, spent substrate and the farm compared
-	// and put on a board.
-	if version.Number != "0.2.0" {
+	// The third release: supplements, drying, the order book and tracing a pick to its
+	// customers.
+	if version.Number != "0.3.0" {
 		t.Errorf("version %s", version.Number)
 	}
 }

@@ -2,6 +2,7 @@ package cli
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -9,6 +10,7 @@ import (
 	"github.com/craftbyte-dev/casingworks/pest"
 	"github.com/craftbyte-dev/casingworks/species"
 	"github.com/craftbyte-dev/casingworks/store"
+	"github.com/craftbyte-dev/casingworks/substrate"
 )
 
 func init() {
@@ -53,11 +55,37 @@ func optionValues() map[string][]string {
 	}
 	sort.Strings(stageNames)
 	sort.Strings(uses)
+	var meals []string
+	for _, m := range substrate.Supplements() {
+		meals = append(meals, m.Key)
+	}
 	return map[string][]string{
 		"--species": species.Keys(), "--stage": stageNames, "--from": stageNames, "--product": products, "--use": uses,
 		"--pest": pests, "--method": methods, "--units": {"metric", "us"}, "--sort": {"filled", "efficiency", "area"},
-		"--pace": {"quick", "usual", "steady"}, "--series": {"bed", "air"},
+		"--pace": {"quick", "usual", "steady"}, "--series": {"bed", "air"}, "--meal": meals,
+		"--at": {substrate.AtSpawning, substrate.AtCasing}, "--by": {"day", "customer"},
 	}
+}
+
+// onlyFor names the commands an option's words belong to, where the same option means
+// something else to another: --from is a stage to cycle, forecast and schedule, but a pick
+// sheet to crew, a temperature to steam and a day to board.
+var onlyFor = map[string][]string{
+	"--from": {"cycle", "forecast", "schedule"},
+	"--by":   {"orders"},
+	"--at":   {"supplement"},
+}
+
+// valuesFor is the words each of a command's options completes to.
+func valuesFor(cmd string, values map[string][]string) map[string][]string {
+	out := map[string][]string{}
+	for opt, words := range values {
+		if cmds, ok := onlyFor[opt]; ok && !slices.Contains(cmds, cmd) {
+			continue
+		}
+		out[opt] = words
+	}
+	return out
 }
 
 func optionWords(cmd string) string {
@@ -102,14 +130,24 @@ func completionCommand(e env, args []string) error {
 			strings.Join(terms(), " "))
 		b.WriteString("  if [ \"${COMP_WORDS[1]}\" = record ] && [ \"$COMP_CWORD\" -eq 2 ]; then\n" +
 			"    COMPREPLY=($(compgen -W \"fill pick empty\" -- \"$cur\"))\n    return\n  fi\n")
-		b.WriteString("  case $prev in\n")
+		// The case reads the command and the option before the word, so an option that
+		// means one thing to one command completes only there.
+		b.WriteString("  case \"${COMP_WORDS[1]} $prev\" in\n")
 		opts := make([]string, 0, len(values))
 		for k := range values {
 			opts = append(opts, k)
 		}
 		sort.Strings(opts)
 		for _, opt := range opts {
-			fmt.Fprintf(&b, "    %s) COMPREPLY=($(compgen -W %q -- \"$cur\")); return ;;\n", opt, strings.Join(values[opt], " "))
+			pattern := fmt.Sprintf("*\" %s\"", opt)
+			if cmds, ok := onlyFor[opt]; ok {
+				var ps []string
+				for _, c := range cmds {
+					ps = append(ps, fmt.Sprintf("\"%s %s\"", c, opt))
+				}
+				pattern = strings.Join(ps, "|")
+			}
+			fmt.Fprintf(&b, "    %s) COMPREPLY=($(compgen -W %q -- \"$cur\")); return ;;\n", pattern, strings.Join(values[opt], " "))
 		}
 		b.WriteString("  esac\n  case ${COMP_WORDS[1]} in\n")
 		for _, n := range names {
@@ -131,9 +169,9 @@ func completionCommand(e env, args []string) error {
 			case "explain":
 				fmt.Fprintf(&b, "    explain) _values term %s ;;\n", strings.Join(terms(), " "))
 			case "record":
-				fmt.Fprintf(&b, "    record) _arguments '1:what:(fill pick empty)' %s '*:file:_files' ;;\n", zshOptions(n, values))
+				fmt.Fprintf(&b, "    record) _arguments '1:what:(fill pick empty)' %s '*:file:_files' ;;\n", zshOptions(n, valuesFor(n, values)))
 			default:
-				fmt.Fprintf(&b, "    %s) _arguments %s '*:file:_files' ;;\n", n, zshOptions(n, values))
+				fmt.Fprintf(&b, "    %s) _arguments %s '*:file:_files' ;;\n", n, zshOptions(n, valuesFor(n, values)))
 			}
 		}
 		b.WriteString("  esac\n}\n_casingworks \"$@\"\n")
@@ -144,9 +182,10 @@ func completionCommand(e env, args []string) error {
 			fmt.Fprintf(&b, "complete -c casingworks -n __fish_use_subcommand -a %s -d %q\n", n, commands[n].summary)
 		}
 		for _, n := range names {
+			own := valuesFor(n, values)
 			for _, f := range optionsOf(n) {
 				line := fmt.Sprintf("complete -c casingworks -n '__fish_seen_subcommand_from %s' -l %s -d %q", n, f.Name, f.Usage)
-				if v, ok := values["--"+f.Name]; ok {
+				if v, ok := own["--"+f.Name]; ok {
 					line += fmt.Sprintf(" -xa %q", strings.ReplaceAll(strings.Join(v, " "), "\\ ", "_"))
 				}
 				b.WriteString(line + "\n")

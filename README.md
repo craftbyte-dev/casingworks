@@ -107,6 +107,24 @@ $ casingworks board --from 2025-03-01 examples/hollow-lane.json
 From 2025-03-01 to 2025-05-19 the rooms held a crop 91.1% of the time.
 ```
 
+A room's picks sent out against three customers' standing orders, a lower grade made up
+from the next better one:
+
+```
+$ casingworks orders examples/room4-picks.csv examples/room4-orders.csv --upgrade --by customer
+  customer     ordered  sent     upgraded  short    filled
+  Wholesale    5850 kg  4609 kg  0 kg      1241 kg  78.8%
+  Market       3650 kg  3003 kg  43 kg     647 kg   82.3%
+  Greengrocer  1700 kg  1411 kg  0 kg      289 kg   83.0%
+
+9234 kg picked against 11200 kg ordered: 9023 kg sent, 80.6% of the orders.
+43 kg went out as a lower grade than it was picked.
+210 kg was past keeping 1 day before it could be sent.
+Check: Wholesale went short of 1241 kg, 21.2% of what it ordered.
+Check: Market went short of 647 kg, 17.7% of what it ordered.
+Check: Greengrocer went short of 289 kg, 17.0% of what it ordered.
+```
+
 ## Output and exit codes
 
 Results come as a lined-up table with notes under it. `--csv` writes the table alone,
@@ -121,7 +139,8 @@ file cannot be read.
 
 The record is a JSON file of rooms and fills that the farm keeps as it goes. `new` starts
 one, `record` adds fills, flushes and emptied rooms to it, `lint` checks it, and `info`,
-`yields`, `compare`, `board` and `report` read it. `schema` writes its JSON Schema for an editor to check the
+`yields`, `compare`, `board` and `report` read it, and `trace` names the fill a pick grew
+on. `schema` writes its JSON Schema for an editor to check the
 file as it is typed. The example in `examples/hollow-lane.json` is a six room farm on a
 weekly fill.
 
@@ -131,4 +150,7 @@ The air is Buck's saturation vapour pressure with the dew point and wet bulb sol
 bisection. Pasteurisation, cook-out and sterilising are counted as lethality, the way
 canners count it. Picked mushrooms cool by Newton's law and respire faster by a Q10 for
 every ten degrees, which also sets how fast their shelf life is used up. Flies breed by
-degree days. Each figure the program leans on is named in the package that uses it.
+degree days. Sliced mushrooms dry at a falling rate that speeds up with warmer air and
+slows with the square of the slice. Orders are filled oldest stock first, each day in the
+order the book gives its customers. Each figure the program leans on is named in the
+package that uses it.
